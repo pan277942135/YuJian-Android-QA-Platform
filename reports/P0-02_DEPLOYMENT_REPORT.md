@@ -50,6 +50,9 @@ No GCP VM, GCP firewall, Tailscale ACL, Android product repository, model, APK, 
 
 ## Artifact verification and correction record
 
+The machine-readable runtime evidence is stored at `reports/P0-02_RUNTIME_EVIDENCE.json`.
+
+
 - The deployment ZIP and evidence ZIP were generated and passed `unzip -t`; the runtime evidence JSON parsed successfully; `scripts/security-review.sh` passed.
 - One initial standalone checksum invocation ran from `artifacts/p0-02/`, where the `.sha256` sidecar expected an adjacent tar file that is intentionally embedded inside `qa-runner-deployment.zip`. It failed with “No such file or directory”; the underlying package SHA did not mismatch.
 - Corrected the check to hash the tar bytes read from the deployment ZIP and compare them with the embedded sidecar. Both values were `73add1c2326054bced9c776510280abad4290fca38543388295621fe294019eb`; the corrected check passed. The final `SHA256SUMS` is regenerated after the reports and ZIPs are finalized.
