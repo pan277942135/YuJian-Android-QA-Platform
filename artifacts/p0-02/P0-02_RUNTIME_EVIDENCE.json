@@ -1,0 +1,105 @@
+{
+  "task_id": "YUJIAN_ANDROID_QA_PLATFORM_P0_02_GCP_RUNNER_DEPLOYMENT_V1",
+  "observed_at_utc": "2026-12-02T14:38:17Z",
+  "overall_status": "DEPLOYMENT_ACCESS_BLOCKED",
+  "p0_02_pass": false,
+  "source_lock": {
+    "github_main_sha_observed": "9899acddd8c34161548cb0ce221ae0ecf7a2dac5",
+    "required_commit_sha": "9899acddd8c34161548cb0ce221ae0ecf7a2dac5",
+    "local_head_sha": "9899acddd8c34161548cb0ce221ae0ecf7a2dac5",
+    "main_matches_required": true,
+    "required_commit_exists_in_checkout": true,
+    "package_path": "dist/qa-runner-0.1.0.tar.gz",
+    "package_sha256_expected": "73add1c2326054bced9c776510280abad4290fca38543388295621fe294019eb",
+    "package_sha256_observed": "73add1c2326054bced9c776510280abad4290fca38543388295621fe294019eb",
+    "package_hash_match": true,
+    "archive_member_count": 42,
+    "file_hash_manifest": "artifacts/p0-02/deployment-files.sha256",
+    "install_entrypoint": "sudo bash scripts/install-gcp-runner.sh",
+    "verify_entrypoint": "sudo bash /opt/qa-runner/current/scripts/verify-gcp-runner.sh",
+    "diagnose_entrypoint": "sudo bash /opt/qa-runner/current/scripts/diagnose-gcp-runner.sh"
+  },
+  "cloud_environment": {
+    "phase": "running",
+    "connectivity": "connected",
+    "vpn_configured": true,
+    "vpn_enrollment_failure": null,
+    "automatic_tailscale_access": true,
+    "proxy_tailscale_configured": true,
+    "proxy_tailscale_state": "Running",
+    "proxy_status_exposes_target_peer_or_acl": false
+  },
+  "target": {
+    "magicdns_name": "ai-orb-qa-runner.taild037a8.ts.net",
+    "tailscale_ipv4": "100.67.72.66",
+    "gcp_project": "apktestenv",
+    "gcp_vm": "ai-orb-qa-runner",
+    "zone": "asia-southeast1-a",
+    "online_state": "not_verified",
+    "tag_qa_runner": "not_verified",
+    "gcp_vm_access": "not_established"
+  },
+  "connectivity_probes": {
+    "local_magicdns_getent": {
+      "status": "no_address_returned",
+      "host": "ai-orb-qa-runner.taild037a8.ts.net"
+    },
+    "https_health_via_cloud_http_proxy": {
+      "url": "https://ai-orb-qa-runner.taild037a8.ts.net:8443/health",
+      "http_status": 503,
+      "response_server": "envoy",
+      "response_body": "upstream connect error or disconnect/reset before headers. reset reason: remote connection failure",
+      "source": "Cloud proxy/upstream; not a Runner response",
+      "runner_tls_certificate_validation": "not_reached"
+    },
+    "tailscale_connect_proxy_8443": {
+      "hostname_result": "HTTP/1.1 503 Service Unavailable",
+      "ip_result": "HTTP/1.1 503 Service Unavailable",
+      "detail": "upstream connect error or disconnect/reset before headers. reset reason: remote connection failure"
+    },
+    "tailscale_connect_proxy_22": {
+      "hostname_result": "timeout",
+      "ip_result": "timeout",
+      "ssh_authentication_attempted": false
+    },
+    "retained_network_diagnostics": "not_found",
+    "root_cause": "Target reachability cause remains undetermined: target offline, ACL denial, route/DNS issue, or absent service. The observed 503 cannot be attributed to the Runner."
+  },
+  "deployment": {
+    "vm_commands_run": false,
+    "runner_installed": false,
+    "systemd_verified_or_changed": false,
+    "gcp_firewall_changed": false,
+    "tailscale_acl_changed": false,
+    "public_ssh_or_8443_opened": false,
+    "token_or_private_key_written_to_report": false
+  },
+  "live_acceptance": {
+    "vm_environment": "not_run",
+    "systemd_and_boot_recovery": "not_run",
+    "https_tls_and_hostname": "blocked_before_runner_tls",
+    "bearer_auth": "not_run",
+    "health_api": "blocked_503_upstream_connect_failure",
+    "android_api36_emulator_adb": "not_run",
+    "screenshot_recording_logcat_evidence": "not_run",
+    "cloud_end_to_end": "blocked"
+  },
+  "minimum_prerequisite_to_resume": [
+    "Confirm the target Tailscale peer is online and tagged tag:qa-runner.",
+    "Provide a narrowly scoped Tailscale TCP 22 path from tag:codex to tag:qa-runner if permitted; do not expose public SSH or change GCP firewall rules.",
+    "Make an approved short-lived VM login available to this Cloud environment through GCP OS Login or equivalent managed identity; do not send a private key in chat."
+  ],
+  "artifact_validation": {
+    "deployment_zip_created": true,
+    "evidence_zip_created": true,
+    "json_parse": "pass",
+    "zip_integrity": "pass",
+    "embedded_package_sha256_match": true,
+    "deployment_file_hash_count": 35,
+    "verification_invocation_issue": {
+      "cause": "A standalone sha256sum -c invocation ran from a directory without the tar payload, which is embedded in the deployment ZIP.",
+      "correction": "Hash the embedded tar bytes and compare with the embedded basename sidecar.",
+      "result": "pass"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+P0-02 sanitized probe record
+Observed date: 2026-12-02 UTC
+Source lock: GitHub main and local HEAD 9899acddd8c34161548cb0ce221ae0ecf7a2dac5
+Package: dist/qa-runner-0.1.0.tar.gz SHA-256 73add1c2326054bced9c776510280abad4290fca38543388295621fe294019eb
+
+Cloud environment status: running / connected; VPN configured; automatic Tailscale access enabled; no enrollment failure.
+Cloud proxy status: Tailscale configured=true, state=Running. Target peer inventory and ACL were not exposed.
+Local getent ahostsv4 ai-orb-qa-runner.taild037a8.ts.net: no address returned.
+HTTPS GET https://ai-orb-qa-runner.taild037a8.ts.net:8443/health: Cloud Envoy HTTP 503, upstream connect error or disconnect/reset before headers. reset reason: remote connection failure.
+HTTP CONNECT via managed proxy to both hostname:8443 and 100.67.72.66:8443: HTTP/1.1 503 Service Unavailable; same upstream connect error.
+HTTP CONNECT via managed proxy to both hostname:22 and 100.67.72.66:22: timed out. SSH authentication was not attempted.
+Retained environment network diagnostics: history_status=not_found.
+No GCP VM commands, Tailscale ACL updates, GCP firewall updates, or public-port probes were performed.
