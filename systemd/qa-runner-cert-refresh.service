@@ -1,0 +1,17 @@
+[Unit]
+Description=Refresh YuJian QA Runner Tailscale HTTPS certificate
+After=network-online.target tailscaled.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/qa-runner/current/scripts/refresh-tailscale-cert.sh
+User=root
+Group=root
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/etc/qa-runner/tls
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6

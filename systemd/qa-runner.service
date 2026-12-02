@@ -1,0 +1,50 @@
+[Unit]
+Description=YuJian Android QA Runner API
+Documentation=file:/opt/qa-runner/current/docs/ARCHITECTURE.md
+Wants=network-online.target
+After=network-online.target tailscaled.service
+StartLimitIntervalSec=300
+StartLimitBurst=10
+
+[Service]
+Type=simple
+User=qa-runner
+Group=qa-runner
+WorkingDirectory=/opt/qa-runner/current
+Environment=HOME=/var/lib/qa-runner
+Environment=QA_RUNNER_BIND_ADDR=100.67.72.66
+Environment=QA_RUNNER_PORT=8443
+Environment=QA_RUNNER_CERT_FILE=/etc/qa-runner/tls/current/tls.crt
+Environment=QA_RUNNER_KEY_FILE=/etc/qa-runner/tls/current/tls.key
+Environment=QA_RUNNER_ADB=/usr/bin/adb
+Environment=QA_RUNNER_EMULATOR_NAME=AIOrb_API36_Pixel2
+Environment=QA_RUNNER_EVIDENCE_DIR=/var/lib/qa-runner/evidence
+Environment=QA_RUNNER_UPLOAD_DIR=/var/lib/qa-runner/uploads
+Environment=QA_RUNNER_LOCK_FILE=/run/qa-runner/adb.lock
+Environment=QA_RUNNER_LOG_FILE=/var/log/qa-runner/qa-runner.log
+EnvironmentFile=/etc/qa-runner/runner.env
+ExecStart=/usr/bin/python3 -m qa_runner
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=25s
+KillMode=control-group
+UMask=0027
+RuntimeDirectory=qa-runner
+RuntimeDirectoryMode=0750
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+RestrictRealtime=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+SystemCallArchitectures=native
+ReadWritePaths=/var/lib/qa-runner /var/log/qa-runner /run/qa-runner
+
+[Install]
+WantedBy=multi-user.target

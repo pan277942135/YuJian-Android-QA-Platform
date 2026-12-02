@@ -1,0 +1,13 @@
+[Unit]
+Description=Check YuJian QA Runner Tailscale certificate validity every six hours
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=6h
+OnCalendar=*-*-* 02:17:00
+Persistent=true
+RandomizedDelaySec=20min
+Unit=qa-runner-cert-refresh.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,12 @@
+[Unit]
+Description=Check YuJian QA Runner HTTPS health every two minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=2min
+Persistent=true
+RandomizedDelaySec=15s
+Unit=qa-runner-healthcheck.service
+
+[Install]
+WantedBy=timers.target

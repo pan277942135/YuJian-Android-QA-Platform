@@ -1,0 +1,15 @@
+[Unit]
+Description=Check YuJian QA Runner HTTPS health
+After=network-online.target tailscaled.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/qa-runner/current/scripts/healthcheck-gcp-runner.sh
+User=root
+Group=root
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
