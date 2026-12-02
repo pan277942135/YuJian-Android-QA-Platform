@@ -1,0 +1,47 @@
+[Unit]
+Description=Android API 36 Emulator AIOrb_API36_Pixel2
+Documentation=file:/opt/qa-runner/current/docs/ARCHITECTURE.md
+Wants=qa-adb-server.service
+After=qa-adb-server.service
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+Type=notify
+NotifyAccess=main
+User=cggmumu
+WorkingDirectory=%h
+Environment=HOME=%h
+Environment=ANDROID_AVD_HOME=%h/.android/avd
+Environment=QA_RUNNER_EMULATOR_HOME=%h
+Environment=QA_RUNNER_EMULATOR_BOOT_TIMEOUT=420
+Environment=QA_RUNNER_EMULATOR_LOCK=/run/qa-emulator/emulator.lock
+EnvironmentFile=/etc/qa-runner-android.env
+ExecStart=/usr/bin/python3 -m qa_runner.emulator_service
+Restart=on-failure
+RestartSec=10s
+TimeoutStartSec=480s
+TimeoutStopSec=90s
+KillMode=mixed
+UMask=0077
+RuntimeDirectory=qa-emulator
+RuntimeDirectoryMode=0750
+NoNewPrivileges=true
+PrivateTmp=false
+ProtectSystem=strict
+ReadWritePaths=%h/.android /run/qa-emulator
+ReadWritePaths=/var/log/qa-runner-android
+StandardOutput=append:/var/log/qa-runner-android/emulator.log
+StandardError=append:/var/log/qa-runner-android/emulator-error.log
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+RestrictRealtime=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

@@ -32,21 +32,26 @@ required = {
     f"qa-runner-{version}/README.md",
     f"qa-runner-{version}/VERSION",
     f"qa-runner-{version}/reports/PHASE1_TEST_REPORT.md",
+    f"qa-runner-{version}/reports/P0-02-R1_TEST_REPORT.md",
 }
 required.update(f"qa-runner-{version}/docs/{name}" for name in ("ARCHITECTURE.md", "DEPLOYMENT.md", "SECURITY.md", "API_CONTRACT.md"))
 required.update(f"qa-runner-{version}/scripts/{name}" for name in (
     "install-gcp-runner.sh", "verify-gcp-runner.sh", "diagnose-gcp-runner.sh",
     "upgrade-gcp-runner.sh", "uninstall-gcp-runner.sh", "refresh-tailscale-cert.sh",
     "healthcheck-gcp-runner.sh", "run-tests.sh", "security-review.sh", "create-deploy-package.sh",
+    "package-p0-02-r1.sh", "run-adb-server.sh", "merge-env-defaults.py",
+    "read-android-config.py", "validate-android-environment.py",
 ))
 required.update(f"qa-runner-{version}/systemd/{name}" for name in (
-    "qa-runner.service", "qa-runner-cert-refresh.service", "qa-runner-cert-refresh.timer",
+    "qa-runner.service", "qa-adb-server.service", "qa-emulator.service",
+    "qa-runner-cert-refresh.service", "qa-runner-cert-refresh.timer",
     "qa-runner-healthcheck.service", "qa-runner-healthcheck.timer",
 ))
 required.update(f"qa-runner-{version}/qa_runner/{name}" for name in (
     "__init__.py", "__main__.py", "app.py", "adb.py", "config.py", "errors.py", "evidence.py", "locking.py", "server.py",
+    "deployment.py", "emulator_service.py",
 ))
-required.update(f"qa-runner-{version}/tests/{name}" for name in ("__init__.py", "test_api.py", "test_components.py", "test_tls.py"))
+required.update(f"qa-runner-{version}/tests/{name}" for name in ("__init__.py", "test_api.py", "test_components.py", "test_deployment.py", "test_tls.py"))
 with tarfile.open(archive_path, "r:gz") as archive:
     members = archive.getmembers()
     names = {member.name for member in members}
@@ -64,7 +69,7 @@ with tarfile.open(archive_path, "r:gz") as archive:
             if re.search(rb"QA_RUNNER_TOKEN\s*=\s*[A-Fa-f0-9]{40,}", content):
                 raise SystemExit("Deployment package contains a token literal: " + member.name)
     for name in required:
-        if "/scripts/" in name:
+        if "/scripts/" in name and name.endswith(".sh"):
             member = archive.getmember(name)
             if not member.mode & 0o111:
                 raise SystemExit("Deployment script is missing executable permission: " + name)

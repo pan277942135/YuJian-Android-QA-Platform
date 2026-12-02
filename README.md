@@ -2,11 +2,13 @@
 
 三个 Android 项目共用一台 Android 16 Emulator 的独立 QA Runner。服务以 HTTPS 8443 提供设备发现、APK 上传和安装、应用启动与停止、Logcat、截图、录屏及 Evidence ZIP 接口。所有设备操作由同一把跨进程 ADB 锁串行化。
 
+当前部署版本为 **0.1.1**。服务复用 GCP VM 已有的 `/opt/android-sdk`、`AIOrb_API36_Pixel2` AVD 和 `cggmumu` 用户。ADB、Emulator 与 Runner 分别由独立 systemd 单元管理；ADB Server 只绑定 loopback。
+
 ## 当前阶段
 
-本仓库实现第一阶段交付：服务源码、API 和安全测试、systemd 单元、GCP 安装/升级/卸载/验证/诊断脚本、部署文档与部署包生成脚本。源码默认仅绑定 Tailscale IPv4 `100.67.72.66:8443`；部署脚本不会创建或修改 GCP 防火墙规则，也不会开放公网 SSH。
+本仓库提供 Runner 源码、API 与安全测试、Runner/ADB/Emulator systemd 单元、GCP 安装/升级/卸载/验证/诊断脚本、部署文档及部署包。源码默认仅绑定 Tailscale IPv4 `100.67.72.66:8443`；部署脚本不会创建或修改 GCP 防火墙规则，也不会开放公网 SSH。
 
-没有执行 GCP VM 部署，也没有验证实际 Tailscale 到 VM 的连接。第二阶段需要单独的部署授权。
+当前交付状态为 `P0_02_R1_DEPLOYMENT_READY`。本轮没有连接或修改 GCP VM，也没有验证真实 Tailscale 到 VM 的连接；实际部署与设备验收仍待授权执行。
 
 ## 开发与验证
 
@@ -14,10 +16,10 @@
 
 ```sh
 bash scripts/run-tests.sh
-bash scripts/create-deploy-package.sh
+bash scripts/package-p0-02-r1.sh
 ```
 
-测试结果见 [`reports/PHASE1_TEST_REPORT.md`](reports/PHASE1_TEST_REPORT.md)。部署包生成在 `dist/qa-runner-<version>.tar.gz`，旁边有 SHA-256 文件。认证 token、TLS 私钥和 VM 数据不会进入 Git 或部署包。
+测试结果见 [`reports/P0-02-R1_TEST_REPORT.md`](reports/P0-02-R1_TEST_REPORT.md)。部署 ZIP 位于 `artifacts/p0-02-r1/qa-runner-deployment.zip`，其中包含完整 tar.gz、校验文件和安装说明。认证 token、TLS 私钥和 VM 数据不会进入 Git 或部署包。
 
 ## 部署入口
 

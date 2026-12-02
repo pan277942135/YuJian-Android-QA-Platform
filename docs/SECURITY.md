@@ -18,6 +18,10 @@
 ## 请求与设备控制
 
 - ADB 通过固定命令和参数数组运行，不调用本地 shell，也不暴露通用 shell 接口。
+- Runner 以 `qa-runner` 运行，ADB Server 和 Emulator 以现有 AVD 所属用户 `cggmumu` 运行。Runner 不获取 `cggmumu` 的身份、组或文件写权限。
+- ADB Server 由独立 systemd 单元以 `/opt/android-sdk/platform-tools/adb` 启动，显式绑定 `127.0.0.1:5037`；systemd IP 过滤只允许 loopback。服务启动时验证既有 listener 的地址、拥有者和二进制，不会执行 `adb kill-server`。
+- Emulator 由独立 `qa-emulator.service` 复用现有 API 36 AVD；系统服务检查现有 KVM 访问权，不创建镜像、不改 `/dev/kvm` 权限、不调整用户组。
+- ADB 与 Emulator 的持久日志分别写入 `/var/log/qa-runner-android/`，目录仅允许 `cggmumu` 用户访问，不更改系统 journald 设置。
 - 包名、Activity、UUID 和查询参数校验；APK 仅接受 ZIP 格式、固定大小上限和服务生成的本地路径。
 - Logcat 行数/字节、JSON 请求、APK 上传及操作时间均有上限。
 - 多线程和多进程共享 `flock`；活动录屏持有排他锁。并发请求收到 423，不会同时操纵 Emulator。
@@ -42,12 +46,12 @@ curl --fail --show-error https://ai-orb-qa-runner.taild037a8.ts.net:8443/health
 - repo 与部署包不包含 `.key`、`.pem`、PKCS#12 或 bearer token 字面量。
 - install 遇到不同内容的 systemd 文件、意外的专用目录所有权或无效的已有 token 会停止，不覆盖。
 - upgrade 采用不可变版本目录；同版本不同内容拒绝覆盖；健康失败会回滚。
-- uninstall 默认保留配置和证据；完全删除必须使用 `--purge --confirm-purge`。
+- uninstall 移除受管服务和 Runner 代码，同时始终保留 token、TLS 证书、Android 配置、Evidence、上传、日志、SDK、AVD 和共享用户。
 - 脚本不修改 SSH、UFW、GCP VPC、防火墙、Tailscale ACL、Android、ADB 或 KVM 的既有配置。
 
 ## 已知限制
 
-- `/health` 是 liveness 检查，不证明 Emulator 可用；完整 `verify` 会检查认证和 API 36 Emulator。
+- `/health` 是 Runner API liveness 检查，不证明 Emulator 可用；完整 `verify` 会检查认证、loopback ADB、Emulator 服务和 API 36 Emulator。
 - Bearer token 是共享服务凭据，不提供每个项目单独的身份、授权范围或审计身份。应在 Tailscale ACL 与 token 存储中限制可访问方。
 - 使用 ADB 可安装并启动任何通过 Android 验证的 APK；应仅向受信任的 `tag:codex` 节点提供访问。
 - VM 部署和 Tailscale 网络策略尚未实际验证；本阶段测试结果不能代表线上服务安全验收。

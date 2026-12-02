@@ -5,28 +5,46 @@ from __future__ import annotations
 import os
 import re
 import selectors
+import socket
 import subprocess
 import tempfile
 import time
-import time
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from .errors import AdbCommandError, AdbTimeoutError
 
 
 class AdbClient:
-    def __init__(self, adb_path: str, upload_dir: Path):
-        self.adb_path = adb_path
+    def __init__(self, adb_path: str, upload_dir: Path, server_probe: Callable[[], None] | None = None):
+        if not Path(adb_path).is_absolute():
+            raise ValueError("ADB executable path must be absolute")
+        self.adb_path = str(adb_path)
         self.upload_dir = Path(upload_dir)
         self.upload_dir.mkdir(parents=True, exist_ok=True, mode=0o750)
+        self.server_probe = server_probe or self._probe_local_server
+
+    @staticmethod
+    def _probe_local_server() -> None:
+        socket_spec = os.environ.get("ADB_SERVER_SOCKET", "tcp:127.0.0.1:5037")
+        match = re.fullmatch(r"tcp:(127\.0\.0\.1|localhost):([0-9]{1,5})", socket_spec)
+        if not match or int(match.group(2)) not in range(1, 65536):
+            raise AdbCommandError("ADB_SERVER_SOCKET must target the loopback ADB server")
+        try:
+            with socket.create_connection((match.group(1), int(match.group(2))), timeout=0.5):
+                pass
+        except OSError as exc:
+            raise AdbCommandError("ADB server is unavailable on loopback; check qa-adb-server.service") from exc
 
     @staticmethod
     def _child_env() -> dict[str, str]:
         # The bearer token belongs to the HTTP server, never to child processes.
-        return {key: value for key, value in os.environ.items() if key != "QA_RUNNER_TOKEN"}
+        env = {key: value for key, value in os.environ.items() if key != "QA_RUNNER_TOKEN"}
+        env.setdefault("ADB_SERVER_SOCKET", "tcp:127.0.0.1:5037")
+        return env
 
     def _run(self, args: list[str], timeout: float = 30.0, max_output_bytes: int = 8 * 1024 * 1024) -> bytes:
+        self.server_probe()
         process = None
         selector = selectors.DefaultSelector()
         output = bytearray()
@@ -128,6 +146,7 @@ class AdbClient:
         self._run(["-s", serial, "shell", "am", "force-stop", package], timeout=30)
 
     def start_recording(self, serial: str, remote_path: str) -> subprocess.Popen[bytes]:
+        self.server_probe()
         process = subprocess.Popen(
             [self.adb_path, "-s", serial, "shell", "screenrecord", "--time-limit", "180", "--bit-rate", "8000000", remote_path],
             stdin=subprocess.DEVNULL,

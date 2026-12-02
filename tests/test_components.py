@@ -88,19 +88,62 @@ class ComponentTests(unittest.TestCase):
             executable.chmod(0o755)
             apk = root / "app.apk"
             apk.write_bytes(b"apk")
-            client = AdbClient(str(executable), root / "uploads")
+            client = AdbClient(str(executable), root / "uploads", server_probe=lambda: None)
             with patch.dict(os.environ, {"QA_RUNNER_TOKEN": "s" * 64, "CAPTURE": str(capture)}):
                 client.install("emulator-5554", apk)
             result = json.loads(capture.read_text(encoding="utf-8"))
             self.assertIsNone(result["token"])
             self.assertEqual(result["args"], ["-s", "emulator-5554", "install", "-r", "-t", str(apk)])
 
+    def test_adb_uses_configured_nonstandard_absolute_path(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            executable = root / "android-sdk" / "platform-tools" / "adb"
+            executable.parent.mkdir(parents=True)
+            capture = root / "called-path"
+            executable.write_text(
+                "#!/usr/bin/env python3\nimport os, pathlib, sys\n"
+                "pathlib.Path(os.environ['CAPTURE']).write_text(sys.argv[0])\nprint('ok')\n",
+                encoding="utf-8",
+            )
+            executable.chmod(0o755)
+            client = AdbClient(str(executable), root / "uploads", server_probe=lambda: None)
+            with patch.dict(os.environ, {"CAPTURE": str(capture)}):
+                self.assertEqual(client._run(["devices"]).strip(), b"ok")
+            self.assertEqual(capture.read_text(encoding="utf-8"), str(executable))
+
+    def test_adb_rejects_relative_executable_path(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with self.assertRaisesRegex(ValueError, "absolute"):
+                AdbClient("adb", Path(directory) / "uploads")
+
+    def test_adb_does_not_spawn_client_when_shared_server_is_unavailable(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            executable = root / "fake-adb"
+            capture = root / "should-not-exist"
+            executable.write_text(
+                "#!/usr/bin/env python3\nimport os, pathlib\n"
+                "pathlib.Path(os.environ['CAPTURE']).write_text('called')\n",
+                encoding="utf-8",
+            )
+            executable.chmod(0o755)
+
+            def unavailable():
+                raise AdbCommandError("ADB server is unavailable")
+
+            client = AdbClient(str(executable), root / "uploads", server_probe=unavailable)
+            with patch.dict(os.environ, {"CAPTURE": str(capture)}):
+                with self.assertRaisesRegex(AdbCommandError, "unavailable"):
+                    client.devices()
+            self.assertFalse(capture.exists())
+
     def test_adb_rejects_android_failure_reported_with_zero_exit(self):
         with tempfile.TemporaryDirectory() as directory:
             executable = Path(directory) / "fake-adb"
             executable.write_text("#!/usr/bin/env python3\nprint('Error type 3')\n", encoding="utf-8")
             executable.chmod(0o755)
-            client = AdbClient(str(executable), Path(directory) / "uploads")
+            client = AdbClient(str(executable), Path(directory) / "uploads", server_probe=lambda: None)
             with self.assertRaisesRegex(AdbCommandError, "did not confirm app launch"):
                 client.start_app("emulator-5554", "com.example.app", ".MissingActivity")
 
@@ -155,7 +198,7 @@ class ComponentTests(unittest.TestCase):
             executable = Path(directory) / "fake-adb"
             executable.write_text("#!/usr/bin/env python3\nimport sys\nsys.stdout.buffer.write(b'x' * 4096)\n", encoding="utf-8")
             executable.chmod(0o755)
-            client = AdbClient(str(executable), Path(directory) / "uploads")
+            client = AdbClient(str(executable), Path(directory) / "uploads", server_probe=lambda: None)
             with self.assertRaisesRegex(AdbCommandError, "output exceeded"):
                 client._run(["test"], max_output_bytes=128)
 
@@ -170,6 +213,8 @@ class ComponentTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         for name in (
             "qa-runner.service",
+            "qa-adb-server.service",
+            "qa-emulator.service",
             "qa-runner-cert-refresh.service",
             "qa-runner-cert-refresh.timer",
             "qa-runner-healthcheck.service",
@@ -184,6 +229,24 @@ class ComponentTests(unittest.TestCase):
             else:
                 self.assertIn("Timer", parser, name)
                 self.assertIn("Unit", parser["Timer"], name)
+
+    def test_adb_and_emulator_lifecycles_are_separate_from_runner(self):
+        root = Path(__file__).resolve().parents[1]
+        runner = (root / "systemd" / "qa-runner.service").read_text(encoding="utf-8")
+        adb = (root / "systemd" / "qa-adb-server.service").read_text(encoding="utf-8")
+        emulator = (root / "systemd" / "qa-emulator.service").read_text(encoding="utf-8")
+        self.assertIn("User=qa-runner", runner)
+        self.assertIn("User=cggmumu", adb)
+        self.assertIn("User=cggmumu", emulator)
+        self.assertNotIn("After=qa-emulator.service", runner)
+        self.assertNotIn("PartOf=qa-runner.service", emulator)
+        self.assertNotIn("ExecStop=", runner)
+        self.assertNotIn("kill-server", runner)
+        adb_server = (root / "scripts" / "run-adb-server.sh").read_text(encoding="utf-8")
+        self.assertIn("tcp:127.0.0.1:5037", adb_server)
+        self.assertIn("IPAddressDeny=any", adb)
+        self.assertIn("IPAddressAllow=localhost", adb)
+        self.assertNotIn("-a nodaemon server", adb)
 
 
 if __name__ == "__main__":

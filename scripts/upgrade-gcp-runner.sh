@@ -5,6 +5,14 @@ umask 077
 APP_ROOT="/opt/qa-runner"
 RELEASE_ROOT="$APP_ROOT/releases"
 CURRENT="$APP_ROOT/current"
+ANDROID_CONFIG="/etc/qa-runner-android.env"
+RUNNER_CONFIG="/etc/qa-runner/runner.env"
+EMULATOR_USER="cggmumu"
+DEFAULT_SDK="/opt/android-sdk"
+DEFAULT_ADB="/opt/android-sdk/platform-tools/adb"
+DEFAULT_EMULATOR="/opt/android-sdk/emulator/emulator"
+DEFAULT_AVD="AIOrb_API36_Pixel2"
+DEFAULT_SERIAL="emulator-5554"
 SOURCE=""
 ALLOW_DOWNGRADE=0
 TEMP_ROOT=""
@@ -49,7 +57,9 @@ cleanup() {
 trap cleanup EXIT
 
 [[ ${EUID} -eq 0 ]] || fail "Run this script as root on the GCP VM."
-command -v flock >/dev/null || fail "Required command is missing: flock"
+for command_name in python3 openssl curl tailscale systemctl install flock stat getent id runuser ss cmp readlink groupadd useradd sort tail find xargs sha256sum awk mktemp cp chown chmod mv ln rm cat grep sed tr cut; do
+  command -v "$command_name" >/dev/null || fail "Required command is missing: $command_name"
+done
 if [[ -f "$SOURCE" ]]; then
   case "$SOURCE" in
     *.tar.gz|*.tgz) ;;
@@ -103,6 +113,61 @@ fi
 [[ -d "$SOURCE/qa_runner" && -d "$SOURCE/tests" && -d "$SOURCE/scripts" && -d "$SOURCE/systemd" && -f "$SOURCE/VERSION" ]] || fail "Source must contain qa_runner, tests, scripts, systemd, and VERSION."
 VERSION="$(tr -d '\r\n' < "$SOURCE/VERSION")"
 [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "VERSION must use major.minor.patch format."
+
+read_android_setting() {
+  local key="$1"
+  PYTHONPATH="$SOURCE" /usr/bin/python3 - "$ANDROID_CONFIG" "$key" <<'PY'
+import sys
+from qa_runner.deployment import read_env_file
+try:
+    values = read_env_file(sys.argv[1])
+except FileNotFoundError:
+    print("")
+else:
+    print(values.get(sys.argv[2], ""))
+PY
+}
+read_runner_setting() {
+  local key="$1"
+  PYTHONPATH="$SOURCE" /usr/bin/python3 - "$RUNNER_CONFIG" "$key" <<'PY'
+import sys
+from qa_runner.deployment import read_env_file
+values = read_env_file(sys.argv[1])
+print(values.get(sys.argv[2], ""))
+PY
+}
+if [[ -e "$ANDROID_CONFIG" || -L "$ANDROID_CONFIG" ]]; then
+  [[ -f "$ANDROID_CONFIG" && ! -L "$ANDROID_CONFIG" ]] || fail "$ANDROID_CONFIG is not a regular file."
+  [[ "$(stat -c '%U:%G:%a' "$ANDROID_CONFIG")" == "root:root:644" ]] || fail "$ANDROID_CONFIG must be root:root mode 0644."
+  SDK_ROOT="$(read_android_setting ANDROID_SDK_ROOT)"
+  ADB_BIN="$(read_android_setting QA_RUNNER_ADB)"
+  EMULATOR_BIN="$(read_android_setting QA_RUNNER_EMULATOR_BIN)"
+  AVD_NAME="$(read_android_setting QA_RUNNER_EMULATOR_NAME)"
+  DEVICE_SERIAL="$(read_android_setting QA_RUNNER_DEVICE_SERIAL)"
+  ADB_SOCKET="$(read_android_setting ADB_SERVER_SOCKET)"
+  [[ -n "$SDK_ROOT" && -n "$ADB_BIN" && -n "$EMULATOR_BIN" && -n "$AVD_NAME" && -n "$DEVICE_SERIAL" ]] || fail "$ANDROID_CONFIG is incomplete."
+else
+  SDK_ROOT="${ANDROID_SDK_ROOT:-$DEFAULT_SDK}"
+  ADB_BIN="${QA_RUNNER_ADB:-$DEFAULT_ADB}"
+  EMULATOR_BIN="${QA_RUNNER_EMULATOR_BIN:-$DEFAULT_EMULATOR}"
+  AVD_NAME="${QA_RUNNER_EMULATOR_NAME:-$DEFAULT_AVD}"
+  DEVICE_SERIAL="${QA_RUNNER_DEVICE_SERIAL:-$DEFAULT_SERIAL}"
+  ADB_SOCKET="tcp:127.0.0.1:5037"
+fi
+[[ "$ADB_SOCKET" == "tcp:127.0.0.1:5037" ]] || fail "ADB_SERVER_SOCKET must remain tcp:127.0.0.1:5037."
+EMULATOR_RECORD="$(getent passwd "$EMULATOR_USER")" || fail "Existing Emulator owner $EMULATOR_USER was not found; no account was created."
+EMULATOR_HOME="$(cut -d: -f6 <<<"$EMULATOR_RECORD")"
+[[ "$EMULATOR_HOME" == /* && -d "$EMULATOR_HOME" && ! -L "$EMULATOR_HOME" && "$(stat -c '%U' "$EMULATOR_HOME")" == "$EMULATOR_USER" ]] || fail "Existing home for $EMULATOR_USER is missing or unsafe."
+[[ -d "$EMULATOR_HOME/.android/avd" && ! -L "$EMULATOR_HOME/.android/avd" && "$(stat -c '%U' "$EMULATOR_HOME/.android/avd")" == "$EMULATOR_USER" ]] || fail "Existing AVD directory is missing or not owned by $EMULATOR_USER."
+[[ -c /dev/kvm && "$(stat -c '%U:%G' /dev/kvm)" == "root:kvm" ]] || fail "/dev/kvm is missing or is not root:kvm."
+runuser -u "$EMULATOR_USER" -- test -r /dev/kvm -a -w /dev/kvm || fail "$EMULATOR_USER cannot access /dev/kvm; no group or device permissions were changed."
+PYTHONPATH="$SOURCE" /usr/bin/python3 "$SOURCE/scripts/validate-android-environment.py" \
+  --sdk-root "$SDK_ROOT" --adb "$ADB_BIN" --emulator "$EMULATOR_BIN" \
+  --avd-name "$AVD_NAME" --home "$EMULATOR_HOME" --avd-root "$EMULATOR_HOME/.android/avd" \
+  || fail "Android SDK/AVD preflight failed; existing Android files were not changed."
+for avd_file in "$EMULATOR_HOME/.android/avd/$AVD_NAME.ini" "$EMULATOR_HOME/.android/avd/$AVD_NAME.avd/config.ini"; do
+  [[ "$(stat -c '%U' "$avd_file")" == "$EMULATOR_USER" ]] || fail "$avd_file is not owned by $EMULATOR_USER."
+done
 [[ -d "$RELEASE_ROOT" && -L "$CURRENT" || ! -e "$CURRENT" ]] || fail "$CURRENT must be a symlink or absent."
 [[ -d "$APP_ROOT" && ! -L "$APP_ROOT" && -d "$RELEASE_ROOT" && ! -L "$RELEASE_ROOT" ]] || fail "$RELEASE_ROOT is missing or is not a managed directory; run install-gcp-runner.sh first."
 [[ "$(stat -c '%U:%G' "$APP_ROOT")" == "root:root" && "$(stat -c '%U:%G' "$RELEASE_ROOT")" == "root:root" ]] || fail "Application release directories must be owned by root:root."
@@ -123,6 +188,11 @@ if [[ -L "$CURRENT" ]]; then
   fi
 fi
 [[ -f /etc/systemd/system/qa-runner.service ]] || fail "qa-runner.service is not installed; run install-gcp-runner.sh first."
+if [[ -e /var/log/qa-runner-android ]]; then
+  [[ -d /var/log/qa-runner-android && ! -L /var/log/qa-runner-android && "$(stat -c '%U:%G:%a' /var/log/qa-runner-android)" == "$EMULATOR_USER:$EMULATOR_USER:750" ]] || fail "/var/log/qa-runner-android has unexpected ownership or permissions."
+else
+  install -d -o "$EMULATOR_USER" -g "$EMULATOR_USER" -m 0750 /var/log/qa-runner-android
+fi
 
 STAGING="$(mktemp -d "$RELEASE_ROOT/.staging-${VERSION}.XXXXXX")"
 for item in VERSION README.md qa_runner tests docs scripts systemd reports; do
@@ -133,6 +203,28 @@ find "$STAGING" -type f -name '*.py[co]' -delete
 bash "$STAGING/scripts/run-tests.sh"
 find "$STAGING" -type d -name __pycache__ -prune -exec rm -rf -- {} +
 find "$STAGING" -type f -name '*.py[co]' -delete
+
+if [[ ! -e "$ANDROID_CONFIG" ]]; then
+  install -o root -g root -m 0644 /dev/null "$ANDROID_CONFIG"
+fi
+PYTHONPATH="$SOURCE" /usr/bin/python3 "$SOURCE/scripts/merge-env-defaults.py" "$ANDROID_CONFIG" \
+  --set "ANDROID_HOME=$SDK_ROOT" --set "ANDROID_SDK_ROOT=$SDK_ROOT" \
+  --set "QA_RUNNER_ADB=$ADB_BIN" --set "QA_RUNNER_EMULATOR_BIN=$EMULATOR_BIN" \
+  --set "QA_RUNNER_EMULATOR_NAME=$AVD_NAME" --set "QA_RUNNER_DEVICE_SERIAL=$DEVICE_SERIAL" \
+  --set "ADB_SERVER_SOCKET=$ADB_SOCKET"
+[[ "$(stat -c '%U:%G:%a' "$ANDROID_CONFIG")" == "root:root:644" ]] || fail "$ANDROID_CONFIG must remain root:root mode 0644."
+[[ -f "$RUNNER_CONFIG" && ! -L "$RUNNER_CONFIG" && "$(stat -c '%U:%G:%a' "$RUNNER_CONFIG")" == "root:qa-runner:640" ]] || fail "$RUNNER_CONFIG is missing or has unexpected ownership/permissions; install the Runner before upgrading."
+token_count="$(grep -c '^QA_RUNNER_TOKEN=' "$RUNNER_CONFIG" || true)"
+token_value="$(sed -n 's/^QA_RUNNER_TOKEN=//p' "$RUNNER_CONFIG")"
+[[ "$token_count" == 1 && "$token_value" =~ ^[A-Za-z0-9_-]{40,}$ ]] || fail "$RUNNER_CONFIG has a missing or invalid token; it was not replaced."
+unset token_value
+existing_serial="$(read_runner_setting QA_RUNNER_DEVICE_SERIAL)"
+existing_avd="$(read_runner_setting QA_RUNNER_EMULATOR_NAME)"
+[[ -z "$existing_serial" || "$existing_serial" == "$DEVICE_SERIAL" ]] || fail "$RUNNER_CONFIG selects $existing_serial but Android is configured for $DEVICE_SERIAL; align the existing configs explicitly."
+[[ -z "$existing_avd" || "$existing_avd" == "$AVD_NAME" ]] || fail "$RUNNER_CONFIG selects AVD $existing_avd but Android is configured for $AVD_NAME; align the existing configs explicitly."
+PYTHONPATH="$SOURCE" /usr/bin/python3 "$SOURCE/scripts/merge-env-defaults.py" "$RUNNER_CONFIG" \
+  --set "QA_RUNNER_DEVICE_SERIAL=$DEVICE_SERIAL" --replace-empty QA_RUNNER_DEVICE_SERIAL \
+  --set "QA_RUNNER_EMULATOR_NAME=$AVD_NAME" --set "QA_RUNNER_MAX_APK_BYTES=1073741824"
 BUNDLE_HASH="$(cd "$STAGING" && find . -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum | awk '{print $1}')"
 printf '%s\n' "$BUNDLE_HASH" > "$STAGING/.bundle-sha256"
 chmod -R u=rwX,go=rX "$STAGING"
@@ -156,6 +248,8 @@ fi
 
 UNIT_NAMES=(
   qa-runner.service
+  qa-adb-server.service
+  qa-emulator.service
   qa-runner-cert-refresh.service
   qa-runner-cert-refresh.timer
   qa-runner-healthcheck.service
@@ -216,4 +310,10 @@ if ! systemctl "$RESTART_COMMAND" qa-runner.service || ! bash "$RELEASE/scripts/
   fail "Upgrade failed health verification; the previous release was restored."
 fi
 UNITS_APPLIED=0
+if ! systemctl enable qa-adb-server.service qa-emulator.service; then
+  echo "WARNING: Unable to enable the Android support services; Runner API liveness remains independent." >&2
+else
+  systemctl start --no-block qa-adb-server.service || echo "WARNING: ADB server is not ready yet; see qa-adb-server.service." >&2
+  systemctl start --no-block qa-emulator.service || echo "WARNING: Emulator start is pending or failed; Runner API liveness remains independent." >&2
+fi
 echo "QA Runner upgraded to $VERSION."
