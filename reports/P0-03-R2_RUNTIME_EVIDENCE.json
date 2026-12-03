@@ -146,5 +146,74 @@
     "evidence_zip": null,
     "network_policy_firewall_acl_or_token_changed": false,
     "minimum_next_file_entry": "workspace-readable Artifact ZIP 15682369566, or a local JSON chunk manifest and all referenced chunk files"
+  },
+  "v1_4_r1_1_update": {
+    "observed_at_utc": "2026-12-03T08:21:18Z",
+    "scope": "Incremental V1.4 follow-up only; preserve R2 as historical V1.3 pre-install result.",
+    "candidate": {
+      "repository": "pan277942135/Yujian_App",
+      "source_sha": "3f45dac423947120a12709df9d41a11f01f456fe",
+      "ci_run_id": 47026650336,
+      "artifact_id": 15682369566,
+      "artifact_name": "YuJian-runtime-apks-3f45dac423947120a12709df9d41a11f01f456fe-MODEL_CROP_M1_v0.2"
+    },
+    "library_transfer": {
+      "manifest_file_id": "file_00000000834c82109d92ea2eabbb0fd8",
+      "manifest_sha256": "4e78042924c95107564e06ae4fcbf0e8b8e8464577df01e175541d2ec3eba039",
+      "sha256sums_file_id": "file_000000005e7482109e0ec0fad1191a2b",
+      "chunk_count": 12,
+      "all_chunk_index_size_sha256_checks": "PASS",
+      "reassembly_order": "0..11, ascending, no separators",
+      "transfer_method": "Sediment Library reads; no GitHub Blob download"
+    },
+    "archive": {
+      "size_bytes": 200666715,
+      "sha256": "89d7fc45fea21767f484df1b3b67c98fd2ffb37ccf8f7ae475794096fc859b22",
+      "zip_crc": "PASS",
+      "github_artifact_metadata_match": "PASS"
+    },
+    "apk_pair": {
+      "source": "same original Artifact ZIP",
+      "app": {
+        "size_bytes": 200151991,
+        "sha256": "125e86f388484993e0ddd18ddd9d6c95f2efa6e7ef2984043b6a1b709b50e0ce"
+      },
+      "android_test": {
+        "size_bytes": 4664613,
+        "sha256": "a49bf6f3af3ce2a94ad410da2251b2630d83ab6862c9e0505202f916e1eb5da8"
+      },
+      "model_release_contract_build_sha": "3f45dac423947120a12709df9d41a11f01f456fe",
+      "embedded_checksum_validation": "PASS"
+    },
+    "runner": {
+      "candidate_version": "0.1.3",
+      "deployment_zip_sha256": "790acaf763b38f7d13966d8536fa817ee7b548722246dcddb2a1974c528f651d",
+      "deployment_package_integrity": "PASS",
+      "upgrade_performed": false,
+      "current_live_version": "NOT_OBSERVED"
+    },
+    "preflight": {
+      "https_8443": "PROXY_CONNECT_403_BEFORE_TLS",
+      "qa_runner_token_binding": "ABSENT_IN_SELECTED_CLOUD_WORK",
+      "vm_management_identity": "NOT_AVAILABLE",
+      "authenticated_device_discovery": "NOT_RUN",
+      "fixed_test_job_id": null,
+      "test_status": "NOT_STARTED",
+      "evidence_zip": "NONE"
+    },
+    "status": "ARTIFACT_VERIFIED_RUNNER_ACTIVATION_AND_AUTHENTICATED_DEVICE_PREFLIGHT_BLOCKED",
+    "app_work_evidence": "Yujian_App/harness/reports/YUJIAN_26KF_REAL_RECOGNITION_MASK_FISHPATH_RESULT_E2E_P0_V1_4/API36_ARTIFACT_HANDOFF_2026-12-03_R1_1.json",
+    "last_read_only_health_probe": {
+      "observed_at_utc": "2026-12-03T08:32:29Z",
+      "curl_exit_code": 56,
+      "http_code": "000",
+      "error": "CONNECT tunnel failed, response 403",
+      "tls_handshake": "NOT_REACHED_PROXY_DENIED_CONNECT",
+      "vpn_configured": false,
+      "automatic_tailscale_access": false,
+      "runner_hostname_allowed": false,
+      "qa_runner_token_present": false,
+      "no_token_sent": true
+    }
   }
 }
