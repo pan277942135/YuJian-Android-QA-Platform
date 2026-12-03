@@ -1,0 +1,115 @@
+{
+  "task_id": "YUJIAN_QA_RUNNER_P0_02_R1_2_DEPLOYMENT_AND_CLOUD_CONNECTIVITY",
+  "generated_at_utc": "2026-12-03T00:08:44Z",
+  "repository": "pan277942135/YuJian-Android-QA-Platform",
+  "branch": "main",
+  "source_lock_main_sha": "edc334051631cdaa22c36b68f4a54434c2d583cf",
+  "release_version": "0.1.2",
+  "release_commit_sha": null,
+  "final_state": "DEPLOYMENT_ACCESS_BLOCKED",
+  "deployment_attempted": false,
+  "vm_mutations_attempted": false,
+  "cloud_environment": {
+    "observations_current": true,
+    "observed_phase": "running",
+    "connectivity": "connected",
+    "network_policy_state": "enforced",
+    "vpn_failure": null,
+    "outbound_identity_count": 0,
+    "secret_binding_count": 0,
+    "runtime_variable_count": 0
+  },
+  "cloud_tailscale_proxy": {
+    "configured": true,
+    "state": "Running",
+    "routing_ready": true,
+    "target_route_present": true,
+    "raw_tcp_proxy_enabled": true,
+    "raw_tcp_proxy_port": 8088
+  },
+  "identity_preflight": {
+    "ssh_agent_present": false,
+    "ssh_identity_file_count": 0,
+    "gcloud_available": false,
+    "google_application_credentials_present": false,
+    "cloudsdk_config_present": false
+  },
+  "connectivity_probes": [
+    {
+      "target": "100.67.72.66:22",
+      "path": "Cloud outer-executor TCP CONNECT through proxy:8088",
+      "result": "BLOCKED",
+      "response": "HTTP/1.1 503 Service Unavailable",
+      "error": "upstream connect error or disconnect/reset before headers. reset reason: remote connection failure"
+    },
+    {
+      "target": "100.67.72.66:8443",
+      "path": "Cloud outer-executor TCP CONNECT through proxy:8088",
+      "result": "BLOCKED",
+      "response": "HTTP/1.1 503 Service Unavailable",
+      "error": "upstream connect error or disconnect/reset before headers. reset reason: remote connection failure"
+    },
+    {
+      "target": "https://ai-orb-qa-runner.taild037a8.ts.net:8443/health",
+      "path": "normal inherited Cloud HTTPS proxy with TLS verification enabled; no Bearer token",
+      "result": "BLOCKED",
+      "http_status": 503,
+      "curl_tls_verify_result": 0,
+      "response": "upstream connect error or disconnect/reset before headers. reset reason: remote connection failure",
+      "interpretation": "The Cloud proxy returned an upstream-connect error. The VM's TLS certificate, API response, and Bearer authentication were not verified."
+    }
+  ],
+  "source_verification": {
+    "python_compile": "PASS",
+    "unit_api_tls_tests": {
+      "result": "PASS",
+      "tests": 44,
+      "failures": 0,
+      "errors": 0
+    },
+    "shell_syntax": "PASS",
+    "security_review": "PASS",
+    "package_idempotent": "PASS",
+    "zip_integrity": "PASS",
+    "package_secret_cache_scan": "PASS",
+    "systemd_analyze_verify": {
+      "result": "BLOCKED",
+      "error": "Failed to create directory '/run/systemd/': Read-only file system"
+    }
+  },
+  "artifact_hashes": {
+    "zip_sha256": "ebab662dd8f9e12e970727e751e98dd819dac0abbdbcba6c67008f2c70237174",
+    "tar_gz_sha256": "53f9ea7e5015c99d092e4de596fc3a020802ec8ca480cbc4a27d65d27179f6b5"
+  },
+  "gates": {
+    "G01": "PASS",
+    "G02": "PASS",
+    "G03": "BLOCKED",
+    "G04": "BLOCKED",
+    "G05": "BLOCKED",
+    "G06": "BLOCKED",
+    "G07": "BLOCKED",
+    "G08": "BLOCKED",
+    "G09": "BLOCKED",
+    "G10": "BLOCKED",
+    "G11": "BLOCKED",
+    "G12": "BLOCKED",
+    "G13": "BLOCKED",
+    "G14": "BLOCKED",
+    "G15": "BLOCKED",
+    "G16": "BLOCKED",
+    "G17": "PASS"
+  },
+  "not_run": [
+    "VM package installation and service state checks",
+    "ADB Server ownership/listener/device discovery on VM",
+    "Emulator Adopt process identity and Android API 36 boot on VM",
+    "VM-issued TLS certificate chain and hostname check",
+    "deployed Bearer-token checks",
+    "APK upload/hash/install/Activity smoke test",
+    "screenshot, Logcat, screen recording, and Evidence ZIP download",
+    "runtime lock contention, queueing, expiry, process crash, and Runner restart scenarios"
+  ],
+  "credential_disclosure": false,
+  "network_policy_or_acl_changes": false
+}

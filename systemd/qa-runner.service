@@ -12,6 +12,8 @@ User=qa-runner
 Group=qa-runner
 WorkingDirectory=/opt/qa-runner/current
 Environment=HOME=/var/lib/qa-runner
+Environment=PYTHONPATH=/opt/qa-runner/current
+Environment=PYTHONUNBUFFERED=1
 Environment=QA_RUNNER_BIND_ADDR=100.67.72.66
 Environment=QA_RUNNER_PORT=8443
 Environment=QA_RUNNER_CERT_FILE=/etc/qa-runner/tls/current/tls.crt
@@ -30,6 +32,8 @@ KillMode=control-group
 UMask=0027
 RuntimeDirectory=qa-runner
 RuntimeDirectoryMode=0750
+StandardOutput=journal
+StandardError=journal
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict

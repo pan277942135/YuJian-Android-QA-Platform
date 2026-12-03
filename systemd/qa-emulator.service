@@ -12,6 +12,8 @@ NotifyAccess=main
 User=cggmumu
 WorkingDirectory=%h
 Environment=HOME=%h
+Environment=PYTHONPATH=/opt/qa-runner/current
+Environment=PYTHONUNBUFFERED=1
 Environment=ANDROID_AVD_HOME=%h/.android/avd
 Environment=QA_RUNNER_EMULATOR_HOME=%h
 Environment=QA_RUNNER_EMULATOR_BOOT_TIMEOUT=420

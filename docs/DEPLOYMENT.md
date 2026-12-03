@@ -2,7 +2,7 @@
 
 ## 当前部署状态
 
-源码与 0.1.1 部署包已完成。**本轮没有运行任何会修改 GCP VM 的脚本，也没有修改 GCP 防火墙、systemd 配置或 Tailscale ACL。** `ai-orb-qa-runner` 的服务状态、HTTPS、ADB Emulator 和 Cloud 到 VM 连通性均待获授权部署后验证；当前状态为 `P0_02_R1_DEPLOYMENT_READY`。
+0.1.2 源码和部署包已生成。当前交付状态为 `DEPLOYMENT_ACCESS_BLOCKED`：Cloud Tailscale 显示路由就绪，但连接 VM TCP 22 与 8443 均返回 Envoy `503 remote connection failure`；环境没有 SSH/IAP outbound identity 或 SSH agent/key。**本轮没有修改 GCP VM、防火墙、systemd 运行状态或 Tailscale ACL。** API、认证和 Android 设备等真实 VM Gate 均未通过验收。
 
 ## 目标 VM 基线
 
@@ -35,8 +35,8 @@
 在开发 checkout 执行：
 
 ```sh
-bash scripts/package-p0-02-r1.sh
-sha256sum -c artifacts/p0-02-r1/SHA256SUMS
+bash scripts/package-p0-02-r1.2.sh
+sha256sum -c artifacts/p0-02-r1.2/SHA256SUMS
 ```
 
 ZIP 内含版本化完整 tar.gz、tar.gz 校验文件、包内 `SHA256SUMS` 和 `INSTALL.md`。tar.gz 包含应用、测试、文档、脚本和 systemd 模板，不包含 Git 历史、token、TLS 私钥、上传文件或 Evidence 数据。按交付报告给出的 GitHub 精确 commit URL 下载后，应先校验 SHA-256，再解压到受控临时目录。
@@ -49,14 +49,14 @@ ZIP 内含版本化完整 tar.gz、tar.gz 校验文件、包内 `SHA256SUMS` 和
 unzip qa-runner-deployment.zip -d qa-runner-deployment
 cd qa-runner-deployment
 sha256sum -c SHA256SUMS
-tar -xzf qa-runner-0.1.1.tar.gz
-cd qa-runner-0.1.1
+tar -xzf qa-runner-0.1.2.tar.gz
+cd qa-runner-0.1.2
 sudo bash scripts/install-gcp-runner.sh
 ```
 
 安装会检查原有 `cggmumu` 账号、AVD 文件和 `/dev/kvm` 访问权；不会增加该账号用户组或扩大 Runner 权限。脚本会先检查所需程序、Tailscale 地址和 systemd 文件冲突；缺少 token 时生成一次 256-bit 随机 token。配置路径为 `/etc/qa-runner/runner.env`，权限为 `root:qa-runner 0640`。脚本不会打印 token，重跑时不会轮换 token。
 
-安装期间会运行完整测试、安全检查、校验 Tailscale HTTPS 证书，并创建 `/opt/qa-runner/releases/<version>` 和 `current` 链接。Runner API health 检查不等待 Android 启动；Emulator 由独立 `qa-emulator.service` 启动，最长等待 420 秒的 Android boot 完成。首次安装时可先用 `verify-gcp-runner.sh --health-only` 检查 API，再用完整验证检查设备。若目标 systemd 文件、专用目录的所有权或已有 token 格式不符合预期，安装会停止并保留既有内容。
+安装期间会运行完整测试、安全检查、校验 Tailscale HTTPS 证书，并创建 `/opt/qa-runner/releases/<version>` 和 `current` 链接。Runner API health 检查不等待 Android 启动；Emulator 由独立 `qa-emulator.service` 管理，最长等待 420 秒，同时要求 Android API 36。已运行且符合用户、SDK、AVD、serial 和 API 合同的设备会被无损接管，并记录 `emulator_management_mode=ADOPTED`。若目标 systemd 文件、专用目录的所有权或已有 token 格式不符合预期，安装会停止。
 
 ## 验证
 

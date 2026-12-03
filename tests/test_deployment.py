@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import configparser
+import contextlib
+import io
 import tempfile
 import unittest
 from pathlib import Path
@@ -146,7 +148,13 @@ class DeploymentTests(unittest.TestCase):
 
             def adb_call(args, _timeout):
                 calls.append(list(args))
-                return "device" if args == ["get-state"] else "1"
+                if args == ["get-state"]:
+                    return "device"
+                if args == ["shell", "getprop", "sys.boot_completed"]:
+                    return "1"
+                if args == ["shell", "getprop", "ro.build.version.sdk"]:
+                    return "36"
+                return ""
 
             settings = EmulatorSettings(
                 sdk, adb, emulator, DEFAULT_AVD_NAME, "emulator-5554", home,
@@ -165,7 +173,11 @@ class DeploymentTests(unittest.TestCase):
             self.assertEqual(command[0], str(emulator))
             self.assertIn("-accel", command)
             self.assertIn("on", command)
+            self.assertIn("-no-snapshot", command)
+            self.assertIn(["-memory", "4096"], [command[index:index + 2] for index, value in enumerate(command) if value == "-memory"])
+            self.assertIn(["-cores", "4"], [command[index:index + 2] for index, value in enumerate(command) if value == "-cores"])
             self.assertIn(["shell", "getprop", "sys.boot_completed"], calls)
+            self.assertIn(["shell", "getprop", "ro.build.version.sdk"], calls)
 
     def test_emulator_start_timeout_stops_only_its_child_process(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -195,6 +207,102 @@ class DeploymentTests(unittest.TestCase):
             self.assertTrue(process.terminated)
             self.assertEqual(process.poll(), 0)
 
+    def test_new_emulator_start_fails_and_stops_child_when_api_is_not_36(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            sdk, adb, emulator, home, _avd_root = make_android_tree(root)
+            process = FakeProcess()
+            settings = EmulatorSettings(
+                sdk, adb, emulator, DEFAULT_AVD_NAME, "emulator-5554", home,
+                check_kvm=False, lock_path=root / "run" / "emulator.lock",
+            )
+
+            def wrong_api(args, _timeout):
+                if args == ["get-state"]:
+                    return "device"
+                if args == ["shell", "getprop", "sys.boot_completed"]:
+                    return "1"
+                if args == ["shell", "getprop", "ro.build.version.sdk"]:
+                    return "35"
+                raise EmulatorServiceError("adb unavailable")
+
+            manager = EmulatorSupervisor(
+                settings,
+                popen=lambda *_args, **_kwargs: process,
+                adb_call=wrong_api,
+                process_finder=lambda _name: [],
+                current_uid=lambda: 1001,
+            )
+            with self.assertRaisesRegex(EmulatorServiceError, "expected API 36"):
+                manager.start_device()
+            self.assertTrue(process.terminated)
+
+    def test_adopt_rejects_non_api36_without_killing_existing_emulator(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            sdk, adb, emulator, home, _avd_root = make_android_tree(root)
+            popen = Mock(side_effect=AssertionError("must not start a duplicate"))
+            existing = EmulatorProcess(
+                1234, 1001, (str(emulator), "-avd", DEFAULT_AVD_NAME), str(emulator.resolve())
+            )
+            settings = EmulatorSettings(
+                sdk, adb, emulator, DEFAULT_AVD_NAME, "emulator-5554", home,
+                check_kvm=False, lock_path=root / "run" / "emulator.lock",
+            )
+
+            def wrong_api(args, _timeout):
+                if args == ["get-state"]:
+                    return "device"
+                if args == ["shell", "getprop", "sys.boot_completed"]:
+                    return "1"
+                if args == ["shell", "getprop", "ro.build.version.sdk"]:
+                    return "35"
+                return ""
+
+            manager = EmulatorSupervisor(
+                settings,
+                popen=popen,
+                adb_call=wrong_api,
+                process_finder=lambda _name: [existing],
+                current_uid=lambda: 1001,
+            )
+            with self.assertRaisesRegex(EmulatorServiceError, "expected API 36"):
+                manager.start_device()
+            popen.assert_not_called()
+            self.assertEqual(manager.adopted_pid, existing.pid)
+
+    def test_notify_readiness_reports_adopted_mode_after_api36_boot(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            sdk, adb, emulator, home, _avd_root = make_android_tree(root)
+            existing = EmulatorProcess(
+                1234, 1001, (str(emulator), "-avd", DEFAULT_AVD_NAME), str(emulator.resolve())
+            )
+            notifications = []
+            settings = EmulatorSettings(
+                sdk, adb, emulator, DEFAULT_AVD_NAME, "emulator-5554", home,
+                check_kvm=False, lock_path=root / "run" / "emulator.lock",
+            )
+            manager = EmulatorSupervisor(
+                settings,
+                adb_call=lambda args, _timeout: (
+                    "device" if args == ["get-state"] else
+                    "1" if args == ["shell", "getprop", "sys.boot_completed"] else
+                    "36"
+                ),
+                process_finder=lambda _name: [existing],
+                notifier=notifications.append,
+                current_uid=lambda: 1001,
+            )
+            manager._monitor = lambda: setattr(manager, "stop_requested", True)
+            manager._request_stop = lambda: None
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                self.assertEqual(manager.run(), 0)
+            self.assertTrue(any(message.startswith("READY=1\n") for message in notifications))
+            self.assertTrue(any("emulator_management_mode=ADOPTED" in message for message in notifications))
+            self.assertIn("emulator_management_mode=ADOPTED", output.getvalue())
+
     def test_duplicate_avd_start_adopts_existing_process_instead_of_spawning(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -208,7 +316,11 @@ class DeploymentTests(unittest.TestCase):
             manager = EmulatorSupervisor(
                 settings,
                 popen=popen,
-                adb_call=lambda args, _timeout: "device" if args == ["get-state"] else "1",
+                adb_call=lambda args, _timeout: (
+                    "device" if args == ["get-state"] else
+                    "1" if args == ["shell", "getprop", "sys.boot_completed"] else
+                    "36"
+                ),
                 process_finder=lambda _name: [existing],
                 current_uid=lambda: 1001,
             )
@@ -262,6 +374,8 @@ class DeploymentTests(unittest.TestCase):
         self.assertEqual(emulator["Service"]["EnvironmentFile"], "/etc/qa-runner-android.env")
         self.assertEqual(emulator["Service"]["Type"], "notify")
         self.assertEqual(emulator["Service"]["Restart"], "on-failure")
+        self.assertIn("Environment=PYTHONPATH=/opt/qa-runner/current", (root / "systemd" / "qa-emulator.service").read_text(encoding="utf-8"))
+        self.assertIn("Environment=PYTHONPATH=/opt/qa-runner/current", (root / "systemd" / "qa-runner.service").read_text(encoding="utf-8"))
         self.assertIn("/var/log/qa-runner-android/emulator.log", (root / "systemd" / "qa-emulator.service").read_text(encoding="utf-8"))
         self.assertIn("/var/log/qa-runner-android/adb-server.log", (root / "systemd" / "qa-adb-server.service").read_text(encoding="utf-8"))
         self.assertIn("-L tcp:127.0.0.1:5037", (root / "scripts" / "run-adb-server.sh").read_text(encoding="utf-8"))
@@ -281,6 +395,8 @@ class DeploymentTests(unittest.TestCase):
             self.assertIn("qa-emulator.service", script)
             self.assertIn("merge-env-defaults.py", script)
             self.assertIn("align the existing configs explicitly", script)
+            self.assertIn('--set "PATH=$ANDROID_PATH"', script)
+            self.assertIn("pathlib.Path(path).parent", script)
         self.assertIn("--health-only", verify)
         self.assertIn("qa-emulator.service", verify)
         self.assertIn("qa-emulator.service", diagnose)

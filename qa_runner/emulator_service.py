@@ -213,8 +213,11 @@ class EmulatorSupervisor:
             "-no-window",
             "-no-audio",
             "-no-boot-anim",
+            "-no-snapshot",
             "-gpu", "swiftshader_indirect",
             "-accel", "on",
+            "-memory", "4096",
+            "-cores", "4",
         ]
 
     def _emulator_env(self) -> dict[str, str]:
@@ -240,9 +243,22 @@ class EmulatorSupervisor:
                 if state == "device":
                     completed = self.adb_call(["shell", "getprop", "sys.boot_completed"], 5.0)
                     if completed == "1":
-                        return
+                        api_level = self.adb_call(
+                            ["shell", "getprop", "ro.build.version.sdk"], 5.0
+                        )
+                    else:
+                        api_level = ""
+                else:
+                    api_level = ""
             except (OSError, subprocess.SubprocessError, EmulatorServiceError) as exc:
                 last_error = exc
+            else:
+                if api_level:
+                    if api_level != "36":
+                        raise EmulatorServiceError(
+                            f"Android API level is {api_level}; expected API 36"
+                        )
+                    return
             self.sleep(min(self.settings.poll_interval, max(0.0, deadline - self.clock())))
         detail = f": {last_error}" if last_error else ""
         raise TimeoutError(f"Android sys.boot_completed did not become 1 within {self.settings.boot_timeout:g}s{detail}")
@@ -329,7 +345,11 @@ class EmulatorSupervisor:
             previous_int = signal.signal(signal.SIGINT, self._on_term)
             try:
                 mode = self.start_device()
-                self.notifier(f"READY=1\nSTATUS=Android boot complete ({mode})")
+                mode_label = mode.upper()
+                print(f"emulator_management_mode={mode_label}", flush=True)
+                self.notifier(
+                    f"READY=1\nSTATUS=Android boot complete (emulator_management_mode={mode_label})"
+                )
                 self._monitor()
                 return 0 if self.stop_requested else 1
             except EmulatorServiceError as exc:

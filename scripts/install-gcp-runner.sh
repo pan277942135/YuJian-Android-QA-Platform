@@ -70,6 +70,7 @@ else
 fi
 [[ "$ADB_SOCKET" == "tcp:127.0.0.1:5037" ]] || fail "ADB_SERVER_SOCKET must remain tcp:127.0.0.1:5037."
 [[ "$EMULATOR_USER" == "cggmumu" ]] || fail "The configured Emulator owner must remain cggmumu."
+ANDROID_PATH="${ADB_BIN%/*}:${EMULATOR_BIN%/*}:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 EMULATOR_RECORD="$(getent passwd "$EMULATOR_USER")" || fail "Existing Emulator owner $EMULATOR_USER was not found; no account was created."
 EMULATOR_HOME="$(cut -d: -f6 <<<"$EMULATOR_RECORD")"
 [[ "$EMULATOR_HOME" == /* && -d "$EMULATOR_HOME" && ! -L "$EMULATOR_HOME" ]] || fail "$EMULATOR_USER has an invalid home directory."
@@ -138,8 +139,18 @@ PYTHONPATH="$ROOT" /usr/bin/python3 "$ROOT/scripts/merge-env-defaults.py" "$ANDR
   --set "ANDROID_HOME=$SDK_ROOT" --set "ANDROID_SDK_ROOT=$SDK_ROOT" \
   --set "QA_RUNNER_ADB=$ADB_BIN" --set "QA_RUNNER_EMULATOR_BIN=$EMULATOR_BIN" \
   --set "QA_RUNNER_EMULATOR_NAME=$AVD_NAME" --set "QA_RUNNER_DEVICE_SERIAL=$DEVICE_SERIAL" \
-  --set "ADB_SERVER_SOCKET=$ADB_SOCKET"
+  --set "ADB_SERVER_SOCKET=$ADB_SOCKET" --set "PATH=$ANDROID_PATH"
 [[ "$(stat -c '%U:%G:%a' "$ANDROID_CONFIG")" == "root:root:644" ]] || fail "$ANDROID_CONFIG must remain root:root mode 0644."
+/usr/bin/python3 - "$(read_android_setting PATH)" "$ADB_BIN" "$EMULATOR_BIN" <<'PY'
+import os
+import pathlib
+import sys
+
+configured = set(sys.argv[1].split(os.pathsep))
+required = {str(pathlib.Path(path).parent) for path in sys.argv[2:]}
+if not required.issubset(configured):
+    raise SystemExit("Android PATH is missing a configured SDK tool directory; existing settings were preserved.")
+PY
 
 if ! getent group "$SERVICE_USER" >/dev/null; then
   groupadd --system "$SERVICE_USER"

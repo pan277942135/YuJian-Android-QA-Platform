@@ -15,6 +15,9 @@ mkdir -p "$PACKAGE_ROOT"
 for item in VERSION README.md qa_runner tests docs scripts systemd reports; do
   [[ -e "$ROOT/$item" ]] && cp -a "$ROOT/$item" "$PACKAGE_ROOT/"
 done
+rm -f \
+  "$PACKAGE_ROOT/reports/P0-02-R1.2_DEPLOYMENT_REPORT.md" \
+  "$PACKAGE_ROOT/reports/P0-02-R1.2_RUNTIME_EVIDENCE.json"
 find "$PACKAGE_ROOT" -type d -name __pycache__ -prune -exec rm -rf -- {} +
 find "$PACKAGE_ROOT" -type f -name '*.py[co]' -delete
 mkdir -p "$OUTPUT_DIR"
@@ -33,13 +36,16 @@ required = {
     f"qa-runner-{version}/VERSION",
     f"qa-runner-{version}/reports/PHASE1_TEST_REPORT.md",
     f"qa-runner-{version}/reports/P0-02-R1_TEST_REPORT.md",
+    f"qa-runner-{version}/reports/P0-02-R1.2_TEST_REPORT.md",
+    f"qa-runner-{version}/reports/P0-02-R1.2_SECURITY_AUDIT.md",
+    f"qa-runner-{version}/reports/P0-02-R1.2_FAILURE_REGISTER.md",
 }
 required.update(f"qa-runner-{version}/docs/{name}" for name in ("ARCHITECTURE.md", "DEPLOYMENT.md", "SECURITY.md", "API_CONTRACT.md"))
 required.update(f"qa-runner-{version}/scripts/{name}" for name in (
     "install-gcp-runner.sh", "verify-gcp-runner.sh", "diagnose-gcp-runner.sh",
     "upgrade-gcp-runner.sh", "uninstall-gcp-runner.sh", "refresh-tailscale-cert.sh",
     "healthcheck-gcp-runner.sh", "run-tests.sh", "security-review.sh", "create-deploy-package.sh",
-    "package-p0-02-r1.sh", "run-adb-server.sh", "merge-env-defaults.py",
+    "package-p0-02-r1.sh", "package-p0-02-r1.2.sh", "run-adb-server.sh", "merge-env-defaults.py",
     "read-android-config.py", "validate-android-environment.py",
 ))
 required.update(f"qa-runner-{version}/systemd/{name}" for name in (
