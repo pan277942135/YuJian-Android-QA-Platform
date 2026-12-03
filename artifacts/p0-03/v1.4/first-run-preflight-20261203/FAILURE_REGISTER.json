@@ -1,0 +1,51 @@
+{
+  "task_id": "YUJIAN_V14_FIRST_REAL_RECOGNITION_E2E_SINGLE_RUN",
+  "overall_status": "INFRA_BLOCKED",
+  "observed_at_utc": "2026-12-03T09:58:11Z",
+  "failures": [
+    {
+      "id": "INFRA-01",
+      "category": "INFRA_FAILURE",
+      "stage": "Runner 0.1.3 live activation gate",
+      "status": "BLOCKED",
+      "evidence": "GET /health returned HTTP 200 over normally validated TLS but reported version 0.1.0; current environment has no outbound VM identity, no gcloud, no SSH agent and no SSH identity file.",
+      "impact": "Cannot verify /opt/qa-runner/current, systemd ExecStart, process cwd/module path or live VERSION; cannot save the 0.1.2 rollback point or activate the SHA-verified 0.1.3 package. No Job or APK upload/install was attempted.",
+      "root_cause": "Confirmed absence of VM management identity in this Cloud runtime; reason the live health version is 0.1.0 is unconfirmed without VM access.",
+      "minimum_unblock": "Make an existing authorized VM management identity and its supported route available to this Cloud runtime; do not send a Token or private key in chat."
+    },
+    {
+      "id": "HARNESS-01",
+      "category": "TEST_HARNESS_FAILURE",
+      "stage": "Full-session recording gate",
+      "status": "STATIC_GAP_CONFIRMED",
+      "evidence": "Runner 0.1.3 fixed Job worker does not call screen recording start/stop; recording exists only as a separate API lifecycle.",
+      "impact": "Cannot guarantee a Job-bound MP4 or robust finally cleanup, required for full-session evidence.",
+      "minimum_unblock": "Add fixed Job-worker recording lifecycle with finally cleanup and MP4 verification, then repack/verify/deploy Runner candidate before the one allowed Job."
+    },
+    {
+      "id": "HARNESS-02",
+      "category": "TEST_HARNESS_FAILURE",
+      "stage": "60-second contract evidence gate",
+      "status": "STATIC_GAP_CONFIRMED",
+      "evidence": "Fixed test waits up to 90 seconds for production evidence and excludes T13_60S_DEADLINE from its direct check assertions; Runner 0.1.3 required_checks also omits T13_60S_DEADLINE.",
+      "impact": "The current Job PASS gate cannot prove the frozen 60-second model deadline.",
+      "minimum_unblock": "Require and export the T13_60S_DEADLINE check result in the single Job evidence validation; do not change the product timeout or test method."
+    },
+    {
+      "id": "HARNESS-03",
+      "category": "TEST_HARNESS_FAILURE",
+      "stage": "Run/Attempt correlation setup",
+      "status": "STATIC_GAP_CONFIRMED",
+      "evidence": "Fixed Job schema accepts job_id but not run_id/attempt_id; production recognitionAttemptId is created during the UI flow.",
+      "impact": "Cannot pre-bind an externally generated attempt ID before the test as requested; the production-generated ID can be correlated afterward through the existing trace.",
+      "minimum_unblock": "Clarify the allowed correlation contract or add a fixed, non-arbitrary pre-run correlation field to the allowlisted Job/test contract without changing the UI test."
+    }
+  ],
+  "last_successful_stage": "Library chunks, archive ZIP and App/Test APK pair source-integrity verification; read-only TLS/Bearer/API36 preflight; static test method/source audit.",
+  "first_blocked_stage": "Runner 0.1.3 live activation/systemd verification.",
+  "job_id": null,
+  "attempt_id": null,
+  "test_started": false,
+  "recording_started": false,
+  "evidence_zip": "NOT_GENERATED_NO_JOB"
+}

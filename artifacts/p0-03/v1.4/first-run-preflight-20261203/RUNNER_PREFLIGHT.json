@@ -1,0 +1,69 @@
+{
+  "observed_at_utc": "2026-12-03T09:58:11Z",
+  "qa_platform_main_sha": "707784a63e59468b60793f040dd4d81bbd595c82",
+  "working_tree": "detached at remote origin/main; no branch created",
+  "preexisting_untracked_r1_r2_evidence_preserved": true,
+  "tls_health": {
+    "request": "GET /health",
+    "http_status": 200,
+    "default_tls_validation": "PASS",
+    "reported_service_version": "0.1.0",
+    "required_service_version": "0.1.3",
+    "gate": "FAIL_VERSION_MISMATCH"
+  },
+  "token_presence": "TOKEN_PRESENT",
+  "bearer_header_logged": false,
+  "authenticated_device_read": {
+    "http_status": 200,
+    "connected": true,
+    "target_serial": "emulator-5554",
+    "device_state": "device",
+    "result": "PASS"
+  },
+  "emulator_read": {
+    "http_status": 200,
+    "android_version": "16",
+    "api_level": 36,
+    "is_emulator": true,
+    "serial": "emulator-5554",
+    "result": "PASS"
+  },
+  "runner_0_1_3_candidate": {
+    "source_main_sha": "ae526fa69d797ed12d3dab2d74ae48ca165a8c9d",
+    "version_file": "0.1.3",
+    "tar_bytes": 91685,
+    "tar_sha256": "a3481c60bb8bbc5cef5d2e4e20b2fcb45b9b62eb0c9a6348cc6c1db601247225",
+    "deployment_zip_bytes": 93047,
+    "deployment_zip_sha256": "790acaf763b38f7d13966d8536fa817ee7b548722246dcddb2a1974c528f651d",
+    "package_manifest_sha_checks": "PASS",
+    "deployed_to_vm": false
+  },
+  "live_vm_management_access": {
+    "environment_outbound_identity_count": 0,
+    "gcloud_cli_present": false,
+    "ssh_agent_present": false,
+    "ssh_identity_file_present": false,
+    "management_access": "BLOCKED_NO_EXISTING_VM_MANAGEMENT_IDENTITY"
+  },
+  "live_install_path_systemd_execstart_process_cwd_module_path_version_file": "NOT_VERIFIED_NO_VM_MANAGEMENT_IDENTITY",
+  "fixed_job_endpoint": "PRESENT_IN_0.1.3_SOURCE; live route not called because health version gate failed",
+  "job_created": false,
+  "apk_uploaded": false,
+  "app_installed": false,
+  "android_test_installed": false,
+  "app_started": false,
+  "recording_started": false,
+  "ui_flow_started": false,
+  "initial_checkout": {
+    "branch": "work",
+    "head_sha": "5802f61c5d379f7fd9278ff9bc3b23c7e6fd41d6",
+    "tracked_worktree_changes": false,
+    "preexisting_untracked_files_preserved": true
+  },
+  "governance": {
+    "AGENTS_md": "NOT_FOUND_IN_WORKSPACE",
+    "WORK_EXECUTION_STATE_json": "NOT_FOUND_IN_WORKSPACE",
+    "admission_file": "NOT_FOUND_IN_WORKSPACE",
+    "goal_state": "NOT_MODIFIED; current Main docs instruct to keep V1.4 Goal ACTIVE"
+  }
+}

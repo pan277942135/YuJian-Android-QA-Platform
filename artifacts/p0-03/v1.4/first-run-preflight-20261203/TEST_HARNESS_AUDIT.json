@@ -1,0 +1,41 @@
+{
+  "task_id": "YUJIAN_V14_FIRST_REAL_RECOGNITION_E2E_SINGLE_RUN",
+  "source_commit": "3f45dac423947120a12709df9d41a11f01f456fe",
+  "documented_job_route": "POST /api/v1/recognition-result-handoff/jobs",
+  "route_source_status": "PRESENT_IN_QA_PLATFORM_MAIN_0.1.3; live API not called",
+  "fixed_test_source_review": {
+    "launches_MainActivity": true,
+    "uses_production_album_action": true,
+    "uses_system_photo_picker": true,
+    "selects_seeded_fixture_via_UI": true,
+    "direct_Result_navigation_injected": false,
+    "runtime_matrix_stage_count_assertion": 13,
+    "animation_budget_ms_assertion": 6000,
+    "checks_mask_fishpath_handoff_and_result": "PASS_STATIC_SOURCE_REVIEW"
+  },
+  "recording": {
+    "job_worker_binds_screenrecord_lifecycle": false,
+    "generic_recording_api_exists": true,
+    "job_bound_mp4_in_evidence_not_implemented": "CONFIRMED_SOURCE_GAP"
+  },
+  "logcat": {
+    "job_worker_starts_continuous_logcat_before_test": false,
+    "device_logcat_capture": "post-run buffer capture; test failure snapshot only",
+    "pretest_full_logcat_requirement": "NOT_SUPPORTED_BY_FIXED_JOB_WORKER"
+  },
+  "attempt_identity": {
+    "job_request_accepts_job_id": true,
+    "job_request_accepts_run_id": false,
+    "job_request_accepts_attempt_id": false,
+    "app_recognition_attempt_created_during_production_flow": true,
+    "precreated_attempt_id_correlation": "NOT_SUPPORTED_BY_FIXED_JOB_CONTRACT"
+  },
+  "deadline_60s": {
+    "test_outer_wait_ms": 90000,
+    "test_assertion_excludes": "T13_60S_DEADLINE",
+    "runner_required_checks_excludes": "T13_60S_DEADLINE",
+    "60s_contract_runtime_enforcement": "NOT_VERIFIED_BY_JOB_GATE"
+  },
+  "unified_client_entrypoint": "NOT_FOUND_IN_QA_PLATFORM_MAIN",
+  "overall": "STATIC_REVIEW_COMPLETE; NO_JOB_OR_DEVICE_MUTATION"
+}

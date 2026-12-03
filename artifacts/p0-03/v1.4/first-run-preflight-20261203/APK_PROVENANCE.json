@@ -1,0 +1,163 @@
+{
+  "task_id": "YUJIAN_V14_FIRST_REAL_RECOGNITION_E2E_SINGLE_RUN",
+  "observed_at_utc": "2026-12-03T09:58:11Z",
+  "source": {
+    "repository": "pan277942135/Yujian_App",
+    "source_sha": "3f45dac423947120a12709df9d41a11f01f456fe",
+    "ci_run_id": "47026650336",
+    "artifact_id": "15682369566",
+    "artifact_name": "YuJian-runtime-apks-3f45dac423947120a12709df9d41a11f01f456fe-MODEL_CROP_M1_v0.2"
+  },
+  "library_handoff": {
+    "manifest_file_id": "file_00000000834c82109d92ea2eabbb0fd8",
+    "manifest_sha256": "4e78042924c95107564e06ae4fcbf0e8b8e8464577df01e175541d2ec3eba039",
+    "sha256sums_file_id": "file_000000005e7482109e0ec0fad1191a2b",
+    "sha256sums_file_sha256": "e12fd811bdfbdf93e8bedc9bbd6758cb5b78870ab36985f11300a9de54ce9898",
+    "chunk_count": 12,
+    "chunks": [
+      {
+        "index": 0,
+        "file_id": "file_00000000ed6c821090e8ead0e576c3b3",
+        "library_path": "YuJian-runtime-apks-3f45dac423947120a12709df9d41a11f01f456fe.zip.part-00-of-12",
+        "size_bytes": 16777216,
+        "sha256": "56642fec608b5b153d6e89ec9bcccdcd9fa5ba71163a073af79cc5b9e667e438",
+        "result": "PASS"
+      },
+      {
+        "index": 1,
+        "file_id": "file_00000000a9788210a398e8ead85ea72b",
+        "library_path": "YuJian-runtime-apks-3f45dac423947120a12709df9d41a11f01f456fe.zip.part-01-of-12",
+        "size_bytes": 16777216,
+        "sha256": "d5b02b6458f0fc019ae3238cc66fb90833a8c964c7136d8672e564d8e59411fa",
+        "result": "PASS"
+      },
+      {
+        "index": 2,
+        "file_id": "file_00000000a5208210af2f26c68c3f1a27",
+        "library_path": "YuJian-runtime-apks-3f45dac423947120a12709df9d41a11f01f456fe.zip.part-02-of-12",
+        "size_bytes": 16777216,
+        "sha256": "dfc65e96558579f2a715cedcc4ff10084e7de092e3a59e8196ae5c25128895c3",
+        "result": "PASS"
+      },
+      {
+        "index": 3,
+        "file_id": "file_00000000702482109b5be0d5d0c90a18",
+        "library_path": "YuJian-runtime-apks-3f45dac423947120a12709df9d41a11f01f456fe.zip.part-03-of-12",
+        "size_bytes": 16777216,
+        "sha256": "328322e4894297b5edbfe07fb1e6c1960fe0434e092d61097031bb537d7729f6",
+        "result": "PASS"
+      },
+      {
+        "index": 4,
+        "file_id": "file_00000000433882109ecf2a5de598a318",
+        "library_path": "YuJian-runtime-apks-3f45dac423947120a12709df9d41a11f01f456fe.zip.part-04-of-12",
+        "size_bytes": 16777216,
+        "sha256": "531add93503a5bc0e7188026c2db2248e06cbc90f878a3820b1c50a0a4747427",
+        "result": "PASS"
+      },
+      {
+        "index": 5,
+        "file_id": "file_0000000047748210b7ccdb61f97270c7",
+        "library_path": "YuJian-runtime-apks-3f45dac423947120a12709df9d41a11f01f456fe.zip.part-05-of-12",
+        "size_bytes": 16777216,
+        "sha256": "a8b73768a80d4f194fe27485e87f9cd18647b8217bfbd67bf0e697ef1d78eee4",
+        "result": "PASS"
+      },
+      {
+        "index": 6,
+        "file_id": "file_0000000074d882109d61605e66a9af0f",
+        "library_path": "YuJian-runtime-apks-3f45dac423947120a12709df9d41a11f01f456fe.zip.part-06-of-12",
+        "size_bytes": 16777216,
+        "sha256": "856be80b0fc735bc3732265c7dff36712f6bd8811f1fe876b8424b228960a70f",
+        "result": "PASS"
+      },
+      {
+        "index": 7,
+        "file_id": "file_0000000070b08210991ce730da1deed4",
+        "library_path": "YuJian-runtime-apks-3f45dac423947120a12709df9d41a11f01f456fe.zip.part-07-of-12",
+        "size_bytes": 16777216,
+        "sha256": "9cd164919bdd68ec019b530ecaa947c82070f0b93f3d59f9e1303ad3486b3955",
+        "result": "PASS"
+      },
+      {
+        "index": 8,
+        "file_id": "file_0000000072a8821083cb492b8a81885d",
+        "library_path": "YuJian-runtime-apks-3f45dac423947120a12709df9d41a11f01f456fe.zip.part-08-of-12",
+        "size_bytes": 16777216,
+        "sha256": "ed03a3b5f860719c1e1d1adfe6671122296754dcd1fe922b682362fd4247634a",
+        "result": "PASS"
+      },
+      {
+        "index": 9,
+        "file_id": "file_000000000b388210b3f0485179fca95c",
+        "library_path": "YuJian-runtime-apks-3f45dac423947120a12709df9d41a11f01f456fe.zip.part-09-of-12",
+        "size_bytes": 16777216,
+        "sha256": "18fadcb67177981670fe2fe4249a0324eb52919470905109209752258a90abaf",
+        "result": "PASS"
+      },
+      {
+        "index": 10,
+        "file_id": "file_0000000011e48210a69a4e829100fdb4",
+        "library_path": "YuJian-runtime-apks-3f45dac423947120a12709df9d41a11f01f456fe.zip.part-10-of-12",
+        "size_bytes": 16777216,
+        "sha256": "5f5af1c01982446def8354edc45f7802300c91a3c0aac1f2f14395e22baf2610",
+        "result": "PASS"
+      },
+      {
+        "index": 11,
+        "file_id": "file_0000000032688210bc2ad44505997426",
+        "library_path": "YuJian-runtime-apks-3f45dac423947120a12709df9d41a11f01f456fe.zip.part-11-of-12",
+        "size_bytes": 16117339,
+        "sha256": "f60f77ad7ed15ba65a94c242d6580e68142744f7d1020162d337302e1b4d3ef7",
+        "result": "PASS"
+      }
+    ],
+    "all_chunk_checks": "PASS"
+  },
+  "archive": {
+    "expected_size_bytes": 200666715,
+    "actual_size_bytes": 200666715,
+    "expected_sha256": "89d7fc45fea21767f484df1b3b67c98fd2ffb37ccf8f7ae475794096fc859b22",
+    "actual_sha256": "89d7fc45fea21767f484df1b3b67c98fd2ffb37ccf8f7ae475794096fc859b22",
+    "zip_crc": "PASS",
+    "result": "PASS"
+  },
+  "apk_pair": {
+    "same_original_artifact_zip": true,
+    "model_release_contract_build_sha": "3f45dac423947120a12709df9d41a11f01f456fe",
+    "build_relation": "PASS_SAME_CI_RUN_ARTIFACT_AND_BUILD_SHA",
+    "app": {
+      "archive_member": "app-debug.apk",
+      "size_bytes": 200151991,
+      "sha256": "125e86f388484993e0ddd18ddd9d6c95f2efa6e7ef2984043b6a1b709b50e0ce",
+      "application_id": "com.yujian.ai.uiv2",
+      "version_code": 6,
+      "version_name": "2.3.3-orb-wake-v1.1-20261103"
+    },
+    "android_test": {
+      "archive_member": "app-debug-androidTest.apk",
+      "size_bytes": 4664613,
+      "sha256": "a49bf6f3af3ce2a94ad410da2251b2630d83ab6862c9e0505202f916e1eb5da8",
+      "application_id": "com.yujian.ai.uiv2.test",
+      "instrumentation_runner": "androidx.test.runner.AndroidJUnitRunner",
+      "target_package": "com.yujian.ai.uiv2"
+    },
+    "manifest_parser": "custom Android binary XML parser; apkanalyzer/aapt/aapt2 were unavailable in this runtime",
+    "runner_received_hash_check": "NOT_RUN_NO_UPLOAD"
+  },
+  "fixed_test_static_identity": {
+    "source_path": "app/src/androidTest/java/com/yujian/ai/RecognitionResultHandoffProductionNavigationTest.kt",
+    "source_sha256": "d34aff320f7ae04ac613458444df6bf042a33a09877027e075872776fb80596a",
+    "test_class": "com.yujian.ai.RecognitionResultHandoffProductionNavigationTest",
+    "test_method": "hostedApi36HomePickerAutoRecognitionCompletesResultHandoff",
+    "method_in_test_apk_dex": "PASS_STRING_AND_SOURCE_PRESENT",
+    "fixture_source_path": "app/src/androidTest/assets/detector_case_b_night_flash.jpg",
+    "fixture_test_asset_path": "assets/detector_case_b_night_flash.jpg",
+    "fixture_size_bytes": 151870,
+    "fixture_sha256": "a7ed3bb0410c191364f6d853b4078aebdc2f3b9baa4da34b7b3f6e8e0e93a56",
+    "fixture_digest_assertion": "PASS",
+    "production_ui_photo_picker_source_review": "PASS",
+    "model_and_result_trace_source_review": "PASS"
+  },
+  "execution_status": "INFRA_BLOCKED_NO_JOB_CREATED"
+}
