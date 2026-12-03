@@ -1,0 +1,110 @@
+{
+  "task_id": "YUJIAN_QA_RUNNER_P0_03_R2_V13_APK_ANDROID16_E2E",
+  "observed_at_utc": "2026-12-03T02:47:27Z",
+  "final_status": "GITHUB_ARTIFACT_AUTH_BLOCKED",
+  "source_lock": {
+    "repository": "pan277942135/Yujian_App",
+    "workflow_run_id": 46834173082,
+    "workflow_run_url": "https://github.com/pan277942135/Yujian_App/actions/runs/46834173082",
+    "workflow_status": "completed",
+    "workflow_conclusion": "success",
+    "branch": "main",
+    "commit_sha": "22b60d3ea0576427b21758d01ee5722505c59e87"
+  },
+  "artifact": {
+    "artifact_id": 15583215141,
+    "name": "YuJian-debug-22b60d3ea0576427b21758d01ee5722505c59e87-MODEL_CROP_M1_v0.2",
+    "metadata_size_bytes": 196148297,
+    "expired": false,
+    "expires_at": "2026-12-09T07:52:59Z",
+    "expected_zip_sha256": "f12e0476c904402addebf475f8b561761f64762906a944366e7b8188a6b8f087",
+    "download_route": "repos/pan277942135/Yujian_App/actions/artifacts/15583215141/zip",
+    "download_result": "GITHUB_ARTIFACT_AUTH_BLOCKED",
+    "binary_transfer_http_status": 403,
+    "binary_transfer_error": "Forbidden from the artifact storage redirect; signed URL omitted",
+    "local_attempt_output_bytes": 0,
+    "zip_sha256_validation": "NOT_RUN_NO_BYTES",
+    "apk_extraction": "NOT_RUN",
+    "apk_expected_path": "app/build/outputs/apk/debug/YuJian-debug.apk",
+    "apk_expected_size_bytes": 200151579,
+    "apk_expected_sha256": "0a2a2e2d83c5bcbe5be396bbc1f4477112c570f2ba34f11710bfb86e72964064",
+    "apk_actual_size_bytes": null,
+    "apk_actual_sha256": null
+  },
+  "apk_identity_contract": {
+    "expected_application_id": "com.yujian.ai.uiv2",
+    "expected_launcher_activity": ".MainActivity",
+    "expected_version_code": 6,
+    "expected_version_name": "2.3.3-orb-wake-v1.1-20261103",
+    "apk_manifest_validation": "NOT_RUN_NO_APK_BYTES",
+    "model_sha256_expectations": {
+      "fish_classifier.tflite": "29c2f2fd1608178f023b8e35edf632c0dd685df4a7ae1c3562220a7352ccce18",
+      "fish_detector_yolox_nano_v0_1.onnx": "98257b953b0e9f8aa673572fe4a9749a730ed8a2c014a42b7c492a0e3592c9a1",
+      "SlimSAM Encoder": "cce23c7b2e5d4f330932738fb67ba518e04b0d99ccdd1cccd22a7da4e01f2971",
+      "SlimSAM Decoder": "cb90b279f549d2cab7fd6e20c38522438c65d84bdcca3d2a764cff7d857fdce2"
+    },
+    "model_file_hash_validation": "NOT_RUN_NO_APK_BYTES"
+  },
+  "gates": {
+    "github_ci": "PASS",
+    "qa_platform_base_suite": "PASS",
+    "artifact_metadata": "PASS",
+    "artifact_integrity": "GITHUB_ARTIFACT_AUTH_BLOCKED",
+    "blocker_evidence_package": "PASS",
+    "credential_leak_scan": "PASS",
+    "qa_runner_token_presence_check": "NOT_RUN",
+    "qa_runner_device_preflight": "NOT_RUN",
+    "apk_upload": "NOT_RUN",
+    "apk_install": "NOT_RUN",
+    "app_launch": "NOT_RUN",
+    "runtime_stability_60s": "NOT_RUN",
+    "screenshot": "NOT_RUN",
+    "raw_logcat": "NOT_RUN",
+    "recording": "NOT_RUN",
+    "runner_evidence_export": "NOT_RUN",
+    "fish_recognition_ui_flow": "NOT_RUN"
+  },
+  "qa_platform_validation": {
+    "command": "bash scripts/run-tests.sh",
+    "python_compile": "PASS",
+    "unit_api_tls_tests": {
+      "result": "PASS",
+      "tests": 44,
+      "failures": 0,
+      "errors": 0
+    },
+    "shell_syntax": "PASS",
+    "security_review": "PASS"
+  },
+  "blocker_evidence_package": {
+    "path": "artifacts/p0-03/r2/EVIDENCE.zip",
+    "scope": "pre-install blocker evidence only; contains no device runtime evidence",
+    "unzip_integrity": "PASS",
+    "sha256_manifest": "artifacts/p0-03/r2/SHA256SUMS"
+  },
+  "device_mutation": {
+    "runner_api_requests": 0,
+    "apk_uploaded": false,
+    "apk_installed": false,
+    "app_started": false,
+    "recording_started": false
+  },
+  "r1_history": {
+    "files_preserved_without_editing": true,
+    "committed_on_main_at_task_start": false,
+    "local_sha256_at_task_start": {
+      "reports/P0-03-R1_TEST_REPORT.md": "b84b85f1c873d250f22586216a2e9fd1f42f214ccefe5389ad5e457e9574a5ce",
+      "reports/P0-03-R1_RUNTIME_EVIDENCE.json": "5585d69963d942f146ed8ccf27127c14a2c4d5cd4e1813abd931f9063fdb582e"
+    }
+  },
+  "security_and_scope": {
+    "qa_runner_token_read": false,
+    "authorization_header_logged": false,
+    "signed_artifact_url_recorded": false,
+    "apk_rebuilt": false,
+    "product_source_modified": false,
+    "qa_runner_modified": false,
+    "network_policy_modified": false,
+    "firewall_or_acl_modified": false
+  }
+}

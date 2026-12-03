@@ -1,0 +1,39 @@
+{
+  "repository": "pan277942135/Yujian_App",
+  "workflow_run_id": 46834173082,
+  "workflow_run_url": "https://github.com/pan277942135/Yujian_App/actions/runs/46834173082",
+  "workflow_conclusion": "success",
+  "commit_sha": "22b60d3ea0576427b21758d01ee5722505c59e87",
+  "artifact_id": 15583215141,
+  "artifact_name": "YuJian-debug-22b60d3ea0576427b21758d01ee5722505c59e87-MODEL_CROP_M1_v0.2",
+  "artifact_metadata_size_bytes": 196148297,
+  "artifact_expired": false,
+  "artifact_expires_at": "2026-12-09T07:52:59Z",
+  "expected_artifact_zip_sha256": "f12e0476c904402addebf475f8b561761f64762906a944366e7b8188a6b8f087",
+  "download_route": "repos/pan277942135/Yujian_App/actions/artifacts/15583215141/zip",
+  "download_status": "GITHUB_ARTIFACT_AUTH_BLOCKED",
+  "download_http_status": 403,
+  "download_error": "Forbidden from the artifact storage redirect; signed URL omitted",
+  "downloaded_bytes": 0,
+  "artifact_zip_sha256_validation": "NOT_RUN_NO_BYTES",
+  "expected_apk_path": "app/build/outputs/apk/debug/YuJian-debug.apk",
+  "expected_apk_size_bytes": 200151579,
+  "expected_apk_sha256": "0a2a2e2d83c5bcbe5be396bbc1f4477112c570f2ba34f11710bfb86e72964064",
+  "actual_apk_size_bytes": null,
+  "actual_apk_sha256": null,
+  "expected_package_identity": {
+    "application_id": "com.yujian.ai.uiv2",
+    "launcher_activity": ".MainActivity",
+    "version_code": 6,
+    "version_name": "2.3.3-orb-wake-v1.1-20261103"
+  },
+  "package_identity_validation": "NOT_RUN_NO_APK_BYTES",
+  "expected_model_sha256": {
+    "fish_classifier.tflite": "29c2f2fd1608178f023b8e35edf632c0dd685df4a7ae1c3562220a7352ccce18",
+    "fish_detector_yolox_nano_v0_1.onnx": "98257b953b0e9f8aa673572fe4a9749a730ed8a2c014a42b7c492a0e3592c9a1",
+    "SlimSAM Encoder": "cce23c7b2e5d4f330932738fb67ba518e04b0d99ccdd1cccd22a7da4e01f2971",
+    "SlimSAM Decoder": "cb90b279f549d2cab7fd6e20c38522438c65d84bdcca3d2a764cff7d857fdce2"
+  },
+  "model_file_hash_validation": "NOT_RUN_NO_APK_BYTES",
+  "install_performed": false
+}
