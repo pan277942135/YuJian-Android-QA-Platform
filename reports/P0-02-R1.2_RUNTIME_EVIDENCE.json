@@ -1,11 +1,11 @@
 {
   "task_id": "YUJIAN_QA_RUNNER_P0_02_R1_2_DEPLOYMENT_AND_CLOUD_CONNECTIVITY",
-  "generated_at_utc": "2026-12-03T00:08:44Z",
+  "generated_at_utc": "2026-12-03T00:19:36Z",
   "repository": "pan277942135/YuJian-Android-QA-Platform",
   "branch": "main",
   "source_lock_main_sha": "edc334051631cdaa22c36b68f4a54434c2d583cf",
   "release_version": "0.1.2",
-  "release_commit_sha": null,
+  "release_commit_sha": "543554777f11cba5eea103a3562dd7ac60403087",
   "final_state": "DEPLOYMENT_ACCESS_BLOCKED",
   "deployment_attempted": false,
   "vm_mutations_attempted": false,
@@ -78,8 +78,17 @@
     }
   },
   "artifact_hashes": {
-    "zip_sha256": "ebab662dd8f9e12e970727e751e98dd819dac0abbdbcba6c67008f2c70237174",
-    "tar_gz_sha256": "53f9ea7e5015c99d092e4de596fc3a020802ec8ca480cbc4a27d65d27179f6b5"
+    "zip_sha256": "8277d705ee6178fe5c79fa3b81f3767b81b0abb18dae40d449b42ee88c16eb07",
+    "tar_gz_sha256": "9946eb7bf3f2a7e198777f0df50dbb880569366d8d475c867e1e2a69d3a8d810"
+  },
+  "github_package_download_verification": {
+    "commit_sha": "543554777f11cba5eea103a3562dd7ac60403087",
+    "url": "https://raw.githubusercontent.com/pan277942135/YuJian-Android-QA-Platform/543554777f11cba5eea103a3562dd7ac60403087/artifacts/p0-02-r1.2/qa-runner-deployment.zip",
+    "external_sha256_manifest": "PASS",
+    "zip_sha256": "8277d705ee6178fe5c79fa3b81f3767b81b0abb18dae40d449b42ee88c16eb07",
+    "download_matches_local_bytes": true,
+    "inner_zip_checksums": "PASS",
+    "verification_result": "PASS"
   },
   "gates": {
     "G01": "PASS",
