@@ -21,6 +21,8 @@ bash scripts/package-p0-02-r1.2.sh
 
 R1.2 测试和部署状态见 [`reports/P0-02-R1.2_DEPLOYMENT_REPORT.md`](reports/P0-02-R1.2_DEPLOYMENT_REPORT.md)。部署 ZIP 位于 `artifacts/p0-02-r1.2/qa-runner-deployment.zip`，其中包含完整 tar.gz、校验文件和安装说明。认证 token、TLS 私钥和 VM 数据不会进入 Git 或部署包。
 
+Runner 0.1.3 adds one allowlisted AndroidTest Job for the V1.4 Home → system picker → production recognition → Result handoff test. It verifies the same-build App/Test APK SHA-256 values, holds the emulator exclusively, supports idempotent Job queries, and packages the instrumentation trace with screenshots and Logcat. See [`docs/API_CONTRACT.md`](docs/API_CONTRACT.md). The 0.1.3 source and package have not been deployed to the VM.
+
 ## 部署入口
 
 阅读 [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) 了解先决条件、安装、升级、验证和卸载。API 使用方式见 [`docs/API_CONTRACT.md`](docs/API_CONTRACT.md)，安全边界见 [`docs/SECURITY.md`](docs/SECURITY.md)，系统组成见 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)。

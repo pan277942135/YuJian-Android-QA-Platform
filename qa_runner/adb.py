@@ -44,10 +44,24 @@ class AdbClient:
         return env
 
     def _run(self, args: list[str], timeout: float = 30.0, max_output_bytes: int = 8 * 1024 * 1024) -> bytes:
+        output, return_code, timed_out = self._run_capture(args, timeout, max_output_bytes)
+        if timed_out:
+            raise AdbTimeoutError("ADB command timed out")
+        if return_code != 0:
+            raise AdbCommandError("ADB command failed")
+        return output
+
+    def _run_capture(
+        self,
+        args: list[str],
+        timeout: float,
+        max_output_bytes: int,
+    ) -> tuple[bytes, int | None, bool]:
         self.server_probe()
         process = None
         selector = selectors.DefaultSelector()
         output = bytearray()
+        timed_out = False
         try:
             process = subprocess.Popen(
                 [self.adb_path, *args],
@@ -62,22 +76,37 @@ class AdbClient:
             deadline = time.monotonic() + timeout
             while True:
                 remaining = deadline - time.monotonic()
-                if remaining <= 0 or not selector.select(remaining):
-                    raise AdbTimeoutError("ADB command timed out")
+                if remaining <= 0:
+                    timed_out = True
+                    break
+                if not selector.select(remaining):
+                    timed_out = True
+                    break
                 block = os.read(process.stdout.fileno(), 64 * 1024)
                 if not block:
                     break
                 if len(output) + len(block) > max_output_bytes:
                     raise AdbCommandError("ADB output exceeded the configured limit")
                 output.extend(block)
-            remaining = max(0.1, deadline - time.monotonic())
+            if timed_out:
+                process.terminate()
+                try:
+                    process.wait(timeout=1)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+                    process.wait(timeout=1)
+                return bytes(output), None, True
             try:
-                return_code = process.wait(timeout=remaining)
-            except subprocess.TimeoutExpired as exc:
-                raise AdbTimeoutError("ADB command timed out") from exc
-            if return_code != 0:
-                raise AdbCommandError("ADB command failed")
-            return bytes(output)
+                return_code = process.wait(timeout=max(0.1, deadline - time.monotonic()))
+            except subprocess.TimeoutExpired:
+                process.terminate()
+                try:
+                    process.wait(timeout=1)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+                    process.wait(timeout=1)
+                return bytes(output), None, True
+            return bytes(output), return_code, False
         except OSError as exc:
             raise AdbCommandError("ADB command could not be started") from exc
         finally:
@@ -129,6 +158,46 @@ class AdbClient:
         output = self._run(["-s", serial, "install", "-r", "-t", str(apk_path)], timeout=180, max_output_bytes=1024 * 1024)
         if b"Success" not in output:
             raise AdbCommandError("Android did not confirm APK installation")
+
+    def package_path(self, serial: str, package: str) -> str:
+        if not re.fullmatch(r"com\.yujian\.ai(?:\.uiv2)?(?:\.test)?", package):
+            raise ValueError("package is outside the fixed YuJian test allowlist")
+        output = self._run(["-s", serial, "shell", "pm", "path", package], timeout=15, max_output_bytes=64 * 1024)
+        return output.decode("utf-8", errors="replace").strip()
+
+    def run_fixed_recognition_handoff_test(self, serial: str, timeout: float) -> dict[str, Any]:
+        """Run exactly the hosted V1.4 production navigation instrumentation method."""
+        args = [
+            "-s", serial, "shell", "am", "instrument", "-w", "-r",
+            "-e", "class",
+            "com.yujian.ai.RecognitionResultHandoffProductionNavigationTest#hostedApi36HomePickerAutoRecognitionCompletesResultHandoff",
+            "com.yujian.ai.uiv2.test/androidx.test.runner.AndroidJUnitRunner",
+        ]
+        output, return_code, timed_out = self._run_capture(args, timeout, 8 * 1024 * 1024)
+        return {"output": output, "return_code": return_code, "timed_out": timed_out}
+
+    def pull_fixed_recognition_evidence(self, serial: str) -> bytes:
+        """Read only the test's fixed app-cache evidence directory as a tar stream."""
+        return self._run(
+            [
+                "-s", serial, "exec-out", "run-as", "com.yujian.ai.uiv2",
+                "tar", "-C", "/data/user/0/com.yujian.ai.uiv2/cache/recognition-result-handoff", "-cf", "-", ".",
+            ],
+            timeout=60,
+            max_output_bytes=128 * 1024 * 1024,
+        )
+
+    def capture_last_anr(self, serial: str) -> bytes:
+        return self._run(["-s", serial, "shell", "dumpsys", "activity", "lastanr"], timeout=30, max_output_bytes=2 * 1024 * 1024)
+
+    def capture_app_thread_stacks(self, serial: str) -> bytes:
+        output = self._run(["-s", serial, "shell", "pidof", "com.yujian.ai.uiv2"], timeout=15, max_output_bytes=64 * 1024)
+        pids = [pid for pid in output.decode("ascii", errors="ignore").split() if pid.isdigit()]
+        dumps = []
+        for pid in pids[:4]:
+            stack = self._run(["-s", serial, "shell", "debuggerd", "-b", pid], timeout=20, max_output_bytes=2 * 1024 * 1024)
+            dumps.append(f"pid={pid}\n".encode() + stack)
+        return b"\n\n".join(dumps) if dumps else b"No target app PID was available for debuggerd.\n"
 
     def start_app(self, serial: str, package: str, activity: str | None) -> None:
         if activity:

@@ -2,7 +2,7 @@
 
 ## 当前部署状态
 
-0.1.2 源码和部署包已生成。当前交付状态为 `DEPLOYMENT_ACCESS_BLOCKED`：Cloud Tailscale 显示路由就绪，但连接 VM TCP 22 与 8443 均返回 Envoy `503 remote connection failure`；环境没有 SSH/IAP outbound identity 或 SSH agent/key。**本轮没有修改 GCP VM、防火墙、systemd 运行状态或 Tailscale ACL。** API、认证和 Android 设备等真实 VM Gate 均未通过验收。
+0.1.2 是已归档的 Runner 源码版本。0.1.3 为 V1.4 固定 AndroidTest Job 候选版本，仍需完成部署和 API36 真实设备验证。当前交付状态为 `DEPLOYMENT_ACCESS_BLOCKED`：Cloud Tailscale 到 VM TCP 22 与 8443 返回 Envoy `503 remote connection failure`；环境没有 SSH/IAP outbound identity 或 SSH agent/key。**本轮没有修改 GCP VM、防火墙、systemd 运行状态或 Tailscale ACL。** API、认证和 Android 设备等真实 VM Gate 均未通过验收。
 
 ## 目标 VM 基线
 
@@ -49,10 +49,12 @@ ZIP 内含版本化完整 tar.gz、tar.gz 校验文件、包内 `SHA256SUMS` 和
 unzip qa-runner-deployment.zip -d qa-runner-deployment
 cd qa-runner-deployment
 sha256sum -c SHA256SUMS
-tar -xzf qa-runner-0.1.2.tar.gz
-cd qa-runner-0.1.2
+tar -xzf qa-runner-0.1.3.tar.gz
+cd qa-runner-0.1.3
 sudo bash scripts/install-gcp-runner.sh
 ```
+
+若目标 VM 已经运行旧版 Runner，则改用包内 `scripts/upgrade-gcp-runner.sh qa-runner-0.1.3`，遵循原子切换和回滚流程。不得更改公网端口规则、Tailscale ACL 或 API 密钥策略来绕过现有限制。
 
 安装会检查原有 `cggmumu` 账号、AVD 文件和 `/dev/kvm` 访问权；不会增加该账号用户组或扩大 Runner 权限。脚本会先检查所需程序、Tailscale 地址和 systemd 文件冲突；缺少 token 时生成一次 256-bit 随机 token。配置路径为 `/etc/qa-runner/runner.env`，权限为 `root:qa-runner 0640`。脚本不会打印 token，重跑时不会轮换 token。
 

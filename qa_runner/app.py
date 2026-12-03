@@ -22,6 +22,7 @@ from urllib.parse import parse_qs, urlsplit
 
 from . import __version__
 from .adb import AdbClient
+from .androidtest_jobs import FixedAndroidTestJobs
 from .config import Settings
 from .errors import (
     AdbBusyError,
@@ -54,6 +55,14 @@ class RunnerApplication:
         self.adb = adb or AdbClient(settings.adb_path, settings.upload_dir)
         self.adb_lock = AdbExclusiveLock(settings.lock_file)
         self.evidence = EvidenceStore(settings.evidence_dir, settings.evidence_retention_seconds)
+        self.androidtest_jobs = FixedAndroidTestJobs(
+            settings.upload_dir,
+            self.adb,
+            self.adb_lock,
+            self.evidence,
+            self._select_unique_api36_emulator,
+            self._emulator_details,
+        )
         self._recording_state_lock = threading.Lock()
         self._storage_lock = threading.Lock()
         self._active_recording: dict | None = None
@@ -105,6 +114,18 @@ class RunnerApplication:
         if len(emulators) > 1:
             raise AmbiguousDeviceError("More than one online emulator is connected; configure QA_RUNNER_DEVICE_SERIAL")
         return emulators[0]["serial"]
+
+    def _select_unique_api36_emulator(self) -> str:
+        devices = self._connected_devices()
+        emulators = [item for item in devices if item.get("state") == "device" and item.get("serial", "").startswith("emulator-")]
+        if not emulators:
+            raise DeviceUnavailableError("No online Android emulator is connected")
+        if len(emulators) != 1:
+            raise AmbiguousDeviceError("The fixed AndroidTest requires exactly one online emulator")
+        serial = emulators[0]["serial"]
+        if self.settings.device_serial and serial != self.settings.device_serial:
+            raise DeviceUnavailableError("The unique online emulator does not match the configured API 36 device")
+        return serial
 
     def _emulator_details(self, serial: str) -> dict:
         props = {
@@ -321,6 +342,10 @@ def make_handler(app: RunnerApplication) -> type[BaseHTTPRequestHandler]:
                 if method == "GET" and path == "/api/v1/device":
                     self._send_json(200, app.device_payload())
                     return
+                match = re.fullmatch(r"/api/v1/recognition-result-handoff/jobs/([0-9a-f-]{36})", path)
+                if method == "GET" and match:
+                    self._send_json(200, app.androidtest_jobs.get(match.group(1)))
+                    return
                 if method == "GET" and path == "/api/v1/emulator":
                     self._send_json(200, app.emulator_payload())
                     return
@@ -341,6 +366,9 @@ def make_handler(app: RunnerApplication) -> type[BaseHTTPRequestHandler]:
                     return
                 if method == "POST" and path == "/api/v1/apk":
                     self._upload_apk()
+                    return
+                if method == "POST" and path == "/api/v1/recognition-result-handoff/jobs":
+                    self._start_fixed_androidtest_job()
                     return
                 match = re.fullmatch(r"/api/v1/apk/([0-9a-fA-F-]{36})/install", path)
                 if method == "POST" and match:
@@ -469,6 +497,12 @@ def make_handler(app: RunnerApplication) -> type[BaseHTTPRequestHandler]:
                         self._send_json(201, {"upload_id": upload_id, "size_bytes": length, "sha256": digest.hexdigest()})
                     finally:
                         temp_path.unlink(missing_ok=True)
+
+        def _start_fixed_androidtest_job(self) -> None:
+            payload = self._json_body()
+            job, started = app.androidtest_jobs.submit(payload)
+            job["reused"] = not started
+            self._send_json(202 if started else 200, job)
 
         def _install_apk(self, upload_id: str) -> None:
             if not UUID_RE.fullmatch(upload_id):

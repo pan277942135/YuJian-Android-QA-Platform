@@ -92,6 +92,46 @@ JSON body：`{"package":"com.example.app"}`。调用 `am force-stop`。
 
 两种接口成功响应均为 HTTP 200，包含 `status`、`package` 和 `serial`。
 
+## 固定 V1.4 Recognition AndroidTest Job
+
+Runner 0.1.3 仅暴露这一条 AndroidTest 入口。它不接受 ADB 命令、测试包名、测试类、方法、Activity 或任意执行参数。
+
+### `POST /api/v1/recognition-result-handoff/jobs`
+
+需要认证。客户端先把同一次 Actions 构建的 App APK 与 AndroidTest APK 分别上传到 `/api/v1/apk`，再提交严格限定的 JSON：
+
+```json
+{
+  "job_id":"<lowercase UUID idempotency key>",
+  "source_sha":"<40-character Main commit SHA>",
+  "ci_run_id":"47026650336",
+  "artifact_id":"15682369566",
+  "app_upload_id":"<UUID>",
+  "app_sha256":"<64-character SHA-256>",
+  "test_upload_id":"<UUID>",
+  "test_sha256":"<64-character SHA-256>"
+}
+```
+
+额外字段会被拒绝。Runner 在启动设备前重新读取和验证两包的 SHA-256 与 ZIP 格式。测试身份固定为：
+
+```text
+com.yujian.ai.RecognitionResultHandoffProductionNavigationTest
+#hostedApi36HomePickerAutoRecognitionCompletesResultHandoff
+```
+
+Runner 要求恰好一个在线 emulator、API level 36，并在整轮测试期间持有跨进程 ADB 独占锁。Job 有固定 20 分钟上限。新 Job 返回 HTTP 202；重复使用相同 `job_id` 和完全相同的构建/上传身份会返回现有 Job，不会再次启动；相同 ID 绑定不同请求返回 409。
+
+```json
+{"job_id":"...","status":"queued","request":{"test_class":"...","test_method":"..."},"result":null,"evidence_id":null}
+```
+
+### `GET /api/v1/recognition-result-handoff/jobs/{job_id}`
+
+查询同一个 Job。状态为 `completed` 或 `failed` 时，结构化 `result` 包括设备、源码及两包哈希/字节数、Attempt ID、阶段时间戳、最后成功节点、首个失败节点、JUnit 诊断及 Evidence URL。失败和超时仍保存尽力收集的截图、Logcat、instrumentation 输出、AndroidTest 生产追踪与 ANR/线程栈诊断。
+
+返回的 `evidence_id` 通过现有 `GET /api/v1/evidence/{evidence_id}.zip` 下载。外层 ZIP 的 manifest 把 Job ID、固定用例、source SHA、两包哈希和 Attempt ID 绑定在一起，并对每个条目记录字节数和 SHA-256。
+
 ## Logcat 与媒体
 
 ### `GET /api/v1/logcat?lines=500`

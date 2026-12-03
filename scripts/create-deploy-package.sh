@@ -39,13 +39,14 @@ required = {
     f"qa-runner-{version}/reports/P0-02-R1.2_TEST_REPORT.md",
     f"qa-runner-{version}/reports/P0-02-R1.2_SECURITY_AUDIT.md",
     f"qa-runner-{version}/reports/P0-02-R1.2_FAILURE_REGISTER.md",
+    f"qa-runner-{version}/reports/P0-04_API36_ANDROIDTEST_JOB_REPORT.md",
 }
 required.update(f"qa-runner-{version}/docs/{name}" for name in ("ARCHITECTURE.md", "DEPLOYMENT.md", "SECURITY.md", "API_CONTRACT.md"))
 required.update(f"qa-runner-{version}/scripts/{name}" for name in (
     "install-gcp-runner.sh", "verify-gcp-runner.sh", "diagnose-gcp-runner.sh",
     "upgrade-gcp-runner.sh", "uninstall-gcp-runner.sh", "refresh-tailscale-cert.sh",
     "healthcheck-gcp-runner.sh", "run-tests.sh", "security-review.sh", "create-deploy-package.sh",
-    "package-p0-02-r1.sh", "package-p0-02-r1.2.sh", "run-adb-server.sh", "merge-env-defaults.py",
+    "package-p0-02-r1.sh", "package-p0-02-r1.2.sh", "package-p0-04-api36.sh", "run-adb-server.sh", "merge-env-defaults.py",
     "read-android-config.py", "validate-android-environment.py",
 ))
 required.update(f"qa-runner-{version}/systemd/{name}" for name in (
@@ -55,7 +56,7 @@ required.update(f"qa-runner-{version}/systemd/{name}" for name in (
 ))
 required.update(f"qa-runner-{version}/qa_runner/{name}" for name in (
     "__init__.py", "__main__.py", "app.py", "adb.py", "config.py", "errors.py", "evidence.py", "locking.py", "server.py",
-    "deployment.py", "emulator_service.py",
+    "deployment.py", "emulator_service.py", "androidtest_jobs.py",
 ))
 required.update(f"qa-runner-{version}/tests/{name}" for name in ("__init__.py", "test_api.py", "test_components.py", "test_deployment.py", "test_tls.py"))
 with tarfile.open(archive_path, "r:gz") as archive:

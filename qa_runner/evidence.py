@@ -18,7 +18,11 @@ from typing import Mapping
 from .errors import StorageLimitError
 
 
-ALLOWED_ARTIFACTS = {"device.json", "screenshot.png", "logcat.txt", "recording.mp4"}
+ALLOWED_ARTIFACTS = {
+    "device.json", "screenshot.png", "logcat.txt", "recording.mp4",
+    "job-result.json", "instrumentation.txt", "app-evidence.zip",
+    "last_anr.txt", "thread_stacks.txt",
+}
 
 
 class EvidenceStore:
