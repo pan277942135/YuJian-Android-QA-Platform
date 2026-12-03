@@ -79,8 +79,11 @@
   "blocker_evidence_package": {
     "path": "artifacts/p0-03/r2/EVIDENCE.zip",
     "scope": "pre-install blocker evidence only; contains no device runtime evidence",
-    "unzip_integrity": "PASS",
-    "sha256_manifest": "artifacts/p0-03/r2/SHA256SUMS"
+    "historical_reported_result": "PASS_AT_CREATION_RECORDED_IN_REPORT",
+    "zip_present_in_current_checkout": false,
+    "unzip_integrity_current_checkout": "NOT_RERUN_FILE_MISSING",
+    "sha256_manifest": "artifacts/p0-03/r2/SHA256SUMS",
+    "sha256_manifest_present_in_current_checkout": false
   },
   "device_mutation": {
     "runner_api_requests": 0,
@@ -106,5 +109,42 @@
     "qa_runner_modified": false,
     "network_policy_modified": false,
     "firewall_or_acl_modified": false
+  },
+  "v1_4_followup_scope_correction": {
+    "observed_date": "2026-12-03",
+    "scope": "separate V1.4 attempt; R2 remains historical V1.3 pre-install evidence",
+    "candidate": {
+      "repository": "pan277942135/Yujian_App",
+      "source_sha": "3f45dac423947120a12709df9d41a11f01f456fe",
+      "ci_run_id": "47026650336",
+      "artifact_id": "15682369566"
+    },
+    "github_artifact_connector": "ACTION_COMPLETED_FILE_SERVICE_REFERENCE_RETURNED",
+    "workspace_materialization": "BLOCKED_PROXY_HTTP_403",
+    "artifact_zip_sha256": null,
+    "artifact_zip_bytes": null,
+    "artifact_zip_metadata_sha256": "89d7fc45fea21767f484df1b3b67c98fd2ffb37ccf8f7ae475794096fc859b22",
+    "artifact_zip_metadata_size_bytes": 200666715,
+    "artifact_zip_metadata_identity": "PASS_EXACT_RUN_SOURCE_ARTIFACT_NAME_AND_UNEXPIRED_STATUS",
+    "artifact_zip_metadata_vs_local_bytes": "NOT_COMPARED_NO_LOCAL_ARCHIVE_BYTES",
+    "app_apk_sha256": "125e86f388484993e0ddd18ddd9d6c95f2efa6e7ef2984043b6a1b709b50e0ce",
+    "app_apk_bytes": 200151991,
+    "android_test_apk_sha256": null,
+    "android_test_apk_bytes": null,
+    "unmatched_local_build_app_sha256": "14fd1159e79d366ccca07142f4585afec85b9f3a46a91978b12b5e8ec8172d84",
+    "unmatched_local_build_app_bytes": 199405955,
+    "unmatched_local_android_test_sha256": "c9081584298c612107c8e6c30b638724a1d3f808237df34db9ed20c9929efcc3",
+    "unmatched_local_android_test_bytes": 2217578,
+    "unmatched_local_pair_used": false,
+    "local_zip_or_chunk_manifest_available": false,
+    "work_client_local_zip_and_chunk_manifest_entry": "IMPLEMENTED_AND_TARGETED_TESTED",
+    "qa_runner_route_or_token_binding_available": false,
+    "runner_upgrade_or_device_preflight_performed": false,
+    "fixed_test": "com.yujian.ai.RecognitionResultHandoffProductionNavigationTest#hostedApi36HomePickerAutoRecognitionCompletesResultHandoff",
+    "job_id": null,
+    "job_result": "NOT_STARTED",
+    "evidence_zip": null,
+    "network_policy_firewall_acl_or_token_changed": false,
+    "minimum_next_file_entry": "workspace-readable Artifact ZIP 15682369566, or a local JSON chunk manifest and all referenced chunk files"
   }
 }
